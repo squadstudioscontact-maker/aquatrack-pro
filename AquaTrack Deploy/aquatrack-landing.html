@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<!-- © 2026 Squad Studios | כל הזכויות שמורות | Unauthorized copying or distribution prohibited | squadstudios.contact@gmail.com -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
+<title>AquaTrack — מערכת ניהול הידרותרפיה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1521;--ink2:#1a2d40;--ink3:#2c4257;
+  --white:#fff;--off:#f7f9fc;--subtle:#f0f4f8;
+  --border:#dde5ef;--border2:#c8d5e4;
+  --blue:#0062cc;--blue2:#004fa3;
+  --blue-soft:#e8f0fb;--blue-mid:#b3cef5;
+  --teal:#007a6a;--teal-soft:#e0f2ee;
+  --green:#1a7a4a;--green-soft:#e2f5eb;
+  --amber:#8a5d00;--amber-soft:#fef4d9;
+  --red:#b91c1c;--red-soft:#fdecea;
+  --muted:#5a7080;--faint:#8fa3b4;
+  --r:10px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Heebo',sans-serif;font-weight:400;color:var(--ink);background:var(--white);direction:rtl;overflow-x:hidden}
+
+nav{position:sticky;top:0;z-index:100;height:58px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 40px;gap:16px}
+.nav-logo{font-weight:700;font-size:16px;color:var(--blue);display:flex;align-items:center;gap:9px}
+.nlm{width:30px;height:30px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-links{display:flex;gap:24px;margin-right:32px}
+.nav-links a{font-size:14px;color:var(--muted);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-spacer{flex:1}
+.nav-cta{padding:8px 22px;background:var(--blue);color:#fff;font-family:'Heebo',sans-serif;font-weight:700;font-size:13px;border:none;border-radius:8px;cursor:pointer;text-decoration:none;transition:background .15s,transform .12s}
+.nav-cta:hover{background:var(--blue2);transform:translateY(-1px)}
+
+.hero{background:var(--ink2);padding:88px 40px 0;text-align:center;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.hero-glow{position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(0,98,204,.25) 0%,transparent 65%);pointer-events:none}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:28px;position:relative}
+.hed{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.hero h1{font-weight:900;font-size:clamp(36px,5vw,62px);line-height:1.07;letter-spacing:-.03em;color:#fff;margin-bottom:20px;position:relative}
+.hero h1 span{color:transparent;background:linear-gradient(135deg,#60a8f0,#a0d4ff);-webkit-background-clip:text;background-clip:text}
+.hero-sub{font-size:17px;color:rgba(255,255,255,.55);max-width:520px;margin:0 auto 36px;line-height:1.7;position:relative}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:56px;position:relative}
+.btn-hero{padding:14px 34px;background:var(--blue);color:#fff;font-family:'Heebo',sans-serif;font-weight:700;font-size:15px;border:none;border-radius:9px;cursor:pointer;box-shadow:0 4px 20px rgba(0,98,204,.4);transition:all .18s;text-decoration:none;display:inline-block}
+.btn-hero:hover{background:var(--blue2);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,98,204,.45)}
+.btn-ghost{padding:14px 34px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);font-family:'Heebo',sans-serif;font-weight:700;font-size:15px;border:1px solid rgba(255,255,255,.15);border-radius:9px;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-block}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+
+.demo-wrap{max-width:1000px;margin:0 auto;position:relative}
+.demo-frame{background:var(--ink);border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 -4px 60px rgba(0,0,0,.4)}
+.frame-bar{background:#111d2b;height:42px;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.fdots{display:flex;gap:6px}
+.fd{width:11px;height:11px;border-radius:50%}
+.fd-r{background:#ff5f57}.fd-y{background:#febc2e}.fd-g{background:#28c840}
+.furl{flex:1;background:rgba(255,255,255,.06);border-radius:6px;padding:5px 14px;font-size:11px;color:rgba(255,255,255,.3);font-family:monospace;margin:0 12px}
+.dscreen{background:var(--subtle);height:500px;overflow:hidden;position:relative}
+
+.mshell{display:flex;height:100%;font-size:12px}
+.mtopnav{background:var(--ink2);height:46px;display:flex;align-items:center;padding:0 16px;gap:10px;position:absolute;top:0;right:0;left:0;z-index:2;border-bottom:1px solid rgba(255,255,255,.08)}
+.mlm{width:22px;height:22px;border-radius:5px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mlt{font-weight:700;font-size:13px;color:#fff}
+.mclk{font-size:10px;color:rgba(255,255,255,.4);margin-right:auto;margin-left:auto}
+.mav{width:22px;height:22px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff}
+
+.mside{width:180px;flex-shrink:0;background:var(--white);border-left:1px solid var(--border);padding-top:46px}
+.msec{padding:14px 12px 4px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.mitem{display:flex;align-items:center;gap:7px;padding:7px 10px;margin:1px 6px;border-radius:7px;font-size:11px;color:var(--muted);cursor:default}
+.mitem.on{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.mitem svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.mbadge{margin-right:auto;font-size:9px;font-weight:700;background:var(--red);color:#fff;padding:1px 5px;border-radius:8px}
+
+.mmain{flex:1;padding-top:46px;display:flex;flex-direction:column;overflow:hidden}
+.mph{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--white);flex-shrink:0}
+.mpt{font-weight:700;font-size:14px}
+.mbtn{padding:5px 12px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:10px;font-weight:700}
+
+.mcontent{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mstat{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
+.mstat::after{content:'';position:absolute;top:0;right:0;width:3px;height:100%;background:var(--blue)}
+.mstat.g::after{background:var(--green)}.mstat.a::after{background:var(--amber)}
+.msl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.msv{font-size:18px;font-weight:700;line-height:1;color:var(--ink)}
+
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}
+.mcard{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.mchd{padding:8px 12px;border-bottom:1px solid var(--border);font-weight:700;font-size:10px;color:var(--ink)}
+.mcb{padding:8px 12px}
+.mrow{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);font-size:10px}
+.mrow:last-child{border-bottom:none}
+.mav2{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.mn{font-weight:700;flex:1}
+.mp{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px}
+.mp-green{background:var(--green-soft);color:var(--green)}
+.mp-red{background:var(--red-soft);color:var(--red)}
+.mp-amber{background:var(--amber-soft);color:var(--amber)}
+.mp-blue{background:var(--blue-soft);color:var(--blue)}
+.mp-child{background:#fff8e8;color:#7a5000}
+
+.mprog{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:3px}
+.mpf{height:100%;border-radius:2px;background:var(--blue)}
+.mpf.g{background:var(--green)}
+
+.fade-ov{position:absolute;bottom:0;right:0;left:0;height:120px;background:linear-gradient(to bottom,transparent,var(--ink2));pointer-events:none}
+
+.proof{background:var(--ink);border-top:1px solid rgba(255,255,255,.07);padding:20px 40px;display:flex;align-items:center;justify-content:center}
+.pi{display:flex;align-items:center;gap:10px;padding:0 36px;border-left:1px solid rgba(255,255,255,.1)}
+.pi:last-child{border-left:none}
+.pn{font-weight:900;font-size:22px;color:#fff}
+.pl{font-size:13px;color:rgba(255,255,255,.45)}
+
+section{padding:88px 40px}
+.si{max-width:960px;margin:0 auto}
+.ey{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.sh{font-weight:900;font-size:clamp(26px,3.5vw,42px);line-height:1.1;letter-spacing:-.025em;margin-bottom:14px}
+.ss{font-size:16px;color:var(--muted);max-width:500px;line-height:1.7}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:48px;align-items:start}
+.split-side h3{font-weight:700;font-size:15px;margin-bottom:14px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.pt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--r);font-size:13px;line-height:1.55}
+.pt.pain{background:#fdf5f5;border:1px solid rgba(185,28,28,.12);color:var(--ink2)}
+.pt.win{background:var(--green-soft);border:1px solid rgba(26,122,74,.15);color:var(--ink2)}
+.pic{width:18px;height:18px;flex-shrink:0;margin-top:1px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pt.pain .pic{stroke:var(--red)}.pt.win .pic{stroke:var(--green)}
+
+.how-bg{background:var(--ink2)}
+.how-bg .ey{color:var(--teal)}
+.how-bg .sh{color:#fff}
+.how-bg .ss{color:rgba(255,255,255,.5)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:48px;border-radius:var(--r);overflow:hidden}
+.step{background:rgba(255,255,255,.04);padding:28px;border:1px solid rgba(255,255,255,.06);transition:background .2s}
+.step:hover{background:rgba(255,255,255,.07)}
+.stepn{width:36px;height:36px;border-radius:9px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.stept{font-weight:700;font-size:15px;color:#fff;margin-bottom:7px}
+.steptxt{font-size:13px;color:rgba(255,255,255,.5);line-height:1.65}
+.stag{display:inline-flex;align-items:center;margin-top:12px;font-size:11px;font-weight:700;background:var(--teal-soft);color:var(--teal);padding:3px 10px;border-radius:100px}
+
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:48px}
+.feat{padding:24px;border:1px solid var(--border);border-radius:14px;display:flex;gap:16px;align-items:flex-start;transition:border-color .18s,transform .18s,box-shadow .18s;background:var(--white)}
+.feat:hover{border-color:var(--blue-mid);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.ficon{width:42px;height:42px;border-radius:10px;background:var(--blue-soft);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ficon svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ft{font-weight:900;font-size:14px;margin-bottom:5px}
+.ftxt{font-size:13px;color:var(--muted);line-height:1.6}
+
+.age-bg{background:var(--off)}
+.acards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.acard{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:26px;box-shadow:var(--shadow-sm)}
+.albl{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:12px}
+.albl.child{background:#fff8e8;color:#7a5000}
+.albl.adult{background:var(--blue-soft);color:var(--blue)}
+.at{font-weight:700;font-size:16px;margin-bottom:4px}
+.as{font-size:13px;color:var(--muted);margin-bottom:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:4px 11px;border-radius:6px;background:var(--subtle);color:var(--ink2);border:1px solid var(--border)}
+
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px}
+.testi{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;transition:transform .18s,box-shadow .18s;box-shadow:var(--shadow-sm)}
+.testi:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.tstars{display:flex;gap:3px;margin-bottom:14px}
+.tstars svg{width:14px;height:14px;fill:#f59e0b;stroke:none}
+.tq{font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:18px;padding-top:6px;position:relative}
+.tq::before{content:'"';font-size:52px;font-weight:700;color:var(--blue-soft);line-height:1;position:absolute;top:-14px;right:-5px}
+.tau{display:flex;align-items:center;gap:9px}
+.tav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.tn{font-weight:700;font-size:13px}
+.tr{font-size:11px;color:var(--muted)}
+
+.pbg{background:var(--off)}
+.prow{display:grid;grid-template-columns:1fr 1.08fr 1fr;gap:14px;max-width:840px;margin:48px auto 0;align-items:start}
+.pcard{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:28px 22px;box-shadow:var(--shadow-sm)}
+.pcard.feat2{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),var(--shadow-md);position:relative}
+.ptag{position:absolute;top:-12px;right:50%;transform:translateX(50%);background:var(--blue);color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 16px;border-radius:100px;white-space:nowrap}
+.pname{font-weight:700;font-size:15px;margin-bottom:3px}
+.pdesc{font-size:12px;color:var(--muted);margin-bottom:18px}
+.pamt{font-weight:700;font-size:40px;line-height:1;color:var(--ink)}
+.pamt sup{font-size:18px;font-weight:400;vertical-align:super}
+.pper{font-size:12px;color:var(--muted);margin:4px 0 20px}
+.pfl{list-style:none;margin-bottom:22px;display:flex;flex-direction:column;gap:7px}
+.pfl li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--subtle)}
+.pfl li:last-child{border-bottom:none}
+.pfl li::before{content:'';width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:2px;background:var(--green-soft) url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.5 7l3 3 6-6' stroke='%231a7a4a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+.pbtn{display:block;width:100%;padding:11px;border-radius:9px;font-family:'Heebo',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .15s;text-align:center;text-decoration:none;border:none}
+.pbtn-main{background:var(--blue);color:#fff}
+.pbtn-main:hover{background:var(--blue2);transform:translateY(-1px)}
+.pbtn-out{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.pbtn-out:hover{border-color:var(--blue);color:var(--blue)}
+
+.faqw{max-width:620px;margin:44px auto 0;display:flex;flex-direction:column;gap:3px}
+.faqi{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--white)}
+.faqq{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:700;font-size:14px;transition:background .12s;user-select:none}
+.faqq:hover{background:var(--subtle)}
+.faqchev{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0;transition:transform .2s}
+.faqa{max-height:0;overflow:hidden;padding:0 18px;font-size:13px;color:var(--muted);line-height:1.7;transition:max-height .3s ease,padding .3s ease}
+.faqi.open .faqa{max-height:200px;padding:0 18px 16px}
+.faqi.open .faqchev{transform:rotate(180deg)}
+
+.ctasec{background:var(--ink2);padding:96px 40px;text-align:center;position:relative;overflow:hidden}
+.ctasec::before{content:'';position:absolute;bottom:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(0,98,204,.2) 0%,transparent 65%);pointer-events:none}
+.ctasec::after{content:'';position:absolute;top:0;right:0;left:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,98,204,.5),transparent)}
+.ctasec h2{font-weight:900;font-size:clamp(26px,4vw,44px);color:#fff;letter-spacing:-.025em;margin-bottom:12px;position:relative}
+.ctasec p{color:rgba(255,255,255,.5);font-size:16px;max-width:420px;margin:0 auto 32px;line-height:1.65;position:relative}
+.ctabtn{padding:15px 42px;background:var(--white);color:var(--blue);font-family:'Heebo',sans-serif;font-weight:700;font-size:16px;border:none;border-radius:9px;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:transform .18s,box-shadow .18s;text-decoration:none;display:inline-block;position:relative}
+.ctabtn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.25)}
+.ctanote{color:rgba(255,255,255,.3);font-size:12px;margin-top:12px;position:relative}
+
+footer{padding:24px 40px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:10px}
+.flogo{font-weight:700;font-size:14px;color:var(--blue);display:flex;align-items:center;gap:7px}
+
+.reveal{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+.ld{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 40px}
+
+@media(max-width:768px){
+  nav{padding:0 20px}.nav-links{display:none}
+  .hero{padding:64px 20px 0}
+  section{padding:64px 20px}
+  .split,.steps,.fg,.acards,.tgrid,.prow{grid-template-columns:1fr}
+  .proof{flex-wrap:wrap}.pi{padding:12px 20px;border:none;border-bottom:1px solid rgba(255,255,255,.1)}
+  .mside{display:none}
+}
+
+
+
+/* ── ORDER SHEET ── */
+#order-sheet-bg{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(11,21,33,.58);
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease;
+  backdrop-filter:blur(4px);
+}
+#order-sheet-bg.open{opacity:1;pointer-events:auto}
+#order-sheet{
+  position:fixed;bottom:0;left:0;right:0;z-index:8001;
+  background:#fff;
+  border-radius:20px 20px 0 0;
+  padding:0 0 32px;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  font-family:'Heebo',sans-serif;direction:rtl;
+  max-height:92vh;overflow-y:auto;
+}
+#order-sheet.open{transform:translateY(0)}
+.os-handle{width:36px;height:4px;border-radius:2px;background:#dde5ef;margin:12px auto 0}
+.os-head{padding:20px 24px 16px;border-bottom:1px solid #f0f4f8}
+.os-title{font-weight:700;font-size:19px;color:#0c1420;margin-bottom:4px}
+.os-sub{font-size:13px;color:#5a7080}
+.os-body{padding:20px 24px 0}
+.os-plan{
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#1a2d40,#0062cc);
+  border-radius:12px;padding:14px 18px;margin-bottom:20px;
+}
+.os-plan-name{font-weight:700;font-size:15px;color:#fff}
+.os-plan-price{font-weight:700;font-size:22px;color:#fff}
+.os-plan-period{font-size:11px;color:rgba(255,255,255,.6)}
+.os-field{margin-bottom:14px}
+.os-field label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a7080;margin-bottom:5px}
+.os-field input{
+  width:100%;padding:12px 14px;
+  border:1.5px solid #dde5ef;border-radius:10px;
+  font-family:'Heebo',sans-serif;font-size:14px;color:#0c1420;
+  background:#f7f9fc;outline:none;direction:rtl;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+  -webkit-appearance:none;
+}
+.os-field input:focus{border-color:#0062cc;background:#fff;box-shadow:0 0 0 3px rgba(0,98,204,.1)}
+.os-submit{
+  width:100%;padding:14px;
+  background:#0062cc;color:#fff;border:none;
+  border-radius:11px;
+  font-family:'Heebo',sans-serif;font-weight:700;font-size:16px;
+  cursor:pointer;
+  box-shadow:0 4px 18px rgba(0,98,204,.3);
+  transition:background .15s,transform .12s,box-shadow .15s;
+  margin-top:6px;
+}
+.os-submit:hover{background:#004fa3;transform:translateY(-1px);box-shadow:0 8px 26px rgba(0,98,204,.4)}
+.os-cancel{display:block;width:100%;background:none;border:none;color:#a8b5c2;font-family:'Heebo',sans-serif;font-size:13px;cursor:pointer;padding:10px;margin-top:4px}
+.os-note{font-size:11px;color:#a8b5c2;text-align:center;margin-top:12px;line-height:1.6}
+.os-success{display:none;text-align:center;padding:32px 24px}
+.os-success-icon{width:60px;height:60px;border-radius:50%;background:#e2f5eb;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.os-success h4{font-family:'Heebo',sans-serif;font-weight:700;font-size:19px;color:#0c1420;margin-bottom:8px}
+.os-success p{font-family:'Heebo',sans-serif;font-size:14px;color:#5a7080;line-height:1.65;margin-bottom:20px}
+</style>
+</head>
+<body style="color-scheme:light">
+
+<nav>
+  <div class="nav-logo">
+    <div class="nlm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="rgba(255,255,255,.8)" stroke-width="1.2"/><path d="M2 8c1.5-3.5 10.5-3.5 12 0" stroke="rgba(255,255,255,.9)" stroke-width="1.2" stroke-linecap="round"/><path d="M2 8c1.5 3.5 10.5 3.5 12 0" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    AquaTrack
+  </div>
+  <div class="nav-links">
+    <a href="#how">איך זה עובד</a>
+    <a href="#features">יכולות</a>
+    <a href="#pricing">מחירים</a>
+  </div>
+  <div class="nav-spacer"></div>
+  <button class="nav-cta" onclick="openBetaGate()" style="border:none;cursor:pointer">כניסה לבטא</button>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-eyebrow"><div class="hed"></div>מערכת ניהול הידרותרפיה · עברית מלאה · ילדים ומבוגרים</div>
+  <h1>סוף לאקסל.<br>תתחילו <span>לנהל נכון</span>.</h1>
+  <p class="hero-sub">AquaTrack מחליפה את הגיליון הידני במערכת ניהול קלינית שלמה — מטופלים, מטפלים, שכר, דוחות לקופת חולים, וסיכומים חכמים.</p>
+  <div class="hero-actions">
+    <button class="btn-hero" onclick="openBetaGate()" style="border:none;cursor:pointer">כניסה לבטא ←</button>
+    <a href="#how" class="btn-ghost">ראו איך זה עובד</a>
+  </div>
+  <div class="demo-wrap">
+    <div class="demo-frame">
+      <div class="frame-bar">
+        <div class="fdots"><div class="fd fd-r"></div><div class="fd fd-y"></div><div class="fd fd-g"></div></div>
+        <div class="furl">app.aquatrack.co.il · לוח בקרה</div>
+      </div>
+      <div class="dscreen">
+        <div class="mshell">
+          <div class="mtopnav">
+            <div class="mlm"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="rgba(255,255,255,.8)" stroke-width="1"/><path d="M1.5 6c1-2.5 8-2.5 9 0" stroke="rgba(255,255,255,.9)" stroke-width="1" stroke-linecap="round"/><path d="M1.5 6c1 2.5 8 2.5 9 0" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-linecap="round"/></svg></div>
+            <div class="mlt">AquaTrack</div>
+            <div class="mclk" id="mclk">שישי, 18 אפריל 2025 · 14:32:07</div>
+            <div class="mav">ב</div>
+          </div>
+          <div class="mside">
+            <div class="msec">ראשי</div>
+            <div class="mitem on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>לוח בקרה</div>
+            <div class="mitem"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>מטופלים</div>
+            <div class="msec">צוות</div>
+            <div class="mitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>אנשי צוות</div>
+            <div class="mitem"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>שעות ונוכחות</div>
+            <div class="mitem"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>שכר ותשלום</div>
+            <div class="msec">ניהול</div>
+            <div class="mitem"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>דוחות</div>
+            <div class="mitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>מועדי הגשה<span class="mbadge">2</span></div>
+          </div>
+          <div class="mmain">
+            <div class="mph"><div class="mpt">לוח בקרה</div><div class="mbtn">+ טיפול חדש</div></div>
+            <div class="mcontent">
+              <div class="mstats">
+                <div class="mstat"><div class="msl">מטופלים</div><div class="msv">18</div></div>
+                <div class="mstat g"><div class="msl">צוות זמין</div><div class="msv">3</div></div>
+                <div class="mstat a"><div class="msl">הגשות דחופות</div><div class="msv">2</div></div>
+                <div class="mstat"><div class="msl">המלצות AquaTrack</div><div class="msv">5</div></div>
+              </div>
+              <div class="mgrid">
+                <div class="mcard">
+                  <div class="mchd">זמינות צוות</div>
+                  <div class="mcb">
+                    <div class="mrow"><div class="mav2" style="background:#0062cc20;color:#0062cc">רכ</div><span class="mn">רחל כהן</span><span class="mp mp-green">זמין</span></div>
+                    <div class="mrow"><div class="mav2" style="background:#007a6a20;color:#007a6a">יל</div><span class="mn">יוסי לוי</span><span class="mp mp-green">זמין</span></div>
+                    <div class="mrow"><div class="mav2" style="background:#6d28d920;color:#6d28d9">מא</div><span class="mn">מיכל אברהם</span><span class="mp mp-red">נעדר</span></div>
+                  </div>
+                </div>
+                <div class="mcard">
+                  <div class="mchd">מועדי הגשה קרובים</div>
+                  <div class="mcb">
+                    <div class="mrow"><span class="mn">עדינה כהן</span><span class="mp mp-amber">בעוד 5 ימים</span></div>
+                    <div class="mrow"><span class="mn">יוסף מזרחי</span><span class="mp mp-blue">בעוד 10 ימים</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mcard">
+                <div class="mchd">מטופלים פעילים</div>
+                <div class="mcb" style="padding:6px 12px">
+                  <div class="mrow" style="padding:7px 0"><span class="mn">עדינה כהן</span><span class="mp mp-child" style="margin-left:6px">ילדה</span><span style="font-size:9px;color:var(--muted);min-width:55px">סינדרום וויליאמס</span><div style="flex:1;margin-right:8px"><div class="mprog"><div class="mpf g" style="width:75%"></div></div></div><span style="font-size:9px;font-weight:700;color:var(--muted)">9/12</span></div>
+                  <div class="mrow" style="padding:7px 0"><span class="mn">יוסף מזרחי</span><span class="mp mp-blue" style="margin-left:6px">מבוגר</span><span style="font-size:9px;color:var(--muted);min-width:55px">שיקום ברך</span><div style="flex:1;margin-right:8px"><div class="mprog"><div class="mpf" style="width:31%"></div></div></div><span style="font-size:9px;font-weight:700;color:var(--muted)">5/16</span></div>
+                  <div class="mrow" style="padding:7px 0;border-bottom:none"><span class="mn">אורי בן-דוד</span><span class="mp mp-child" style="margin-left:6px">ילד</span><span style="font-size:9px;color:var(--muted);min-width:55px">CP קל</span><div style="flex:1;margin-right:8px"><div class="mprog"><div class="mpf g" style="width:90%"></div></div></div><span style="font-size:9px;font-weight:700;color:var(--green)">9/10</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fade-ov"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="proof">
+  <div class="pi"><div class="pn">25+</div><div class="pl">דקות נחסכות לטיפול</div></div>
+  <div class="pi"><div class="pn">100%</div><div class="pl">עברית ו-RTL מושלם</div></div>
+  <div class="pi"><div class="pn">2</div><div class="pl">פרופילים — ילדים ומבוגרים</div></div>
+  <div class="pi"><div class="pn">AquaTrack</div><div class="pl">סיכום קליני אוטומטי</div></div>
+</div>
+
+<section class="reveal" id="problem">
+  <div class="si">
+    <div class="ey">הבעיה</div>
+    <h2 class="sh">כל מטפל מכיר<br>את הרגע הזה</h2>
+    <p class="ss">הטיפול היה מצוין — אבל לתעד, לסכם, ולהגיש לקופה? עוד שעה שאין.</p>
+    <div class="split">
+      <div class="split-side">
+        <h3>המצב היום</h3>
+        <div class="plist">
+          <div class="pt pain"><svg class="pic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>גיליון Excel עם 13 עמודות וגלילה אינסופית</div>
+          <div class="pt pain"><svg class="pic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>סיכומים נכתבים מהזיכרון שעה אחרי שהמטופל עזב</div>
+          <div class="pt pain"><svg class="pic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>דוח לקופת חולים לוקח שעתיים של כתיבה ידנית</div>
+          <div class="pt pain"><svg class="pic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>אין הבחנה בין תרגילים לילדים ולמבוגרים</div>
+          <div class="pt pain"><svg class="pic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>מעקב שעות ושכר — בידי כל מטפל בנפרד</div>
+        </div>
+      </div>
+      <div class="split-side">
+        <h3>עם AquaTrack</h3>
+        <div class="plist">
+          <div class="pt win"><svg class="pic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>לוחצים על כל תרגיל — 60 שניות וסיימתם</div>
+          <div class="pt win"><svg class="pic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>AquaTrack מייצר סיכום קליני מקצועי אוטומטית</div>
+          <div class="pt win"><svg class="pic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>דוח מוכן לקופת חולים — לחיצה אחת, שניות</div>
+          <div class="pt win"><svg class="pic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>קטגוריות ייעודיות לילדים ולמבוגרים — אוטומטי לפי גיל</div>
+          <div class="pt win"><svg class="pic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>חישוב שכר אוטומטי — שכיר ופרילנסר</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ld"></div>
+
+<section class="how-bg" id="how">
+  <div class="si">
+    <div style="text-align:center"><div class="ey">איך זה עובד</div><h2 class="sh">שלושה צעדים.<br>הכל מתועד.</h2></div>
+    <div class="steps reveal">
+      <div class="step"><div class="stepn">1</div><div class="stept">פותחים טיפול חדש</div><p class="steptxt">בוחרים מטופל — המערכת מזהה גיל ומציגה קטגוריות רלוונטיות. ילד מתחת ל-18 מקבל קטגוריות לילדים. מבוגר — קטגוריות שיקום.</p><div class="stag">5 שניות</div></div>
+      <div class="step"><div class="stepn">2</div><div class="stept">לוחצים על כל תרגיל</div><p class="steptxt">שלושה כפתורים — הושג, חלקי, לא הצלחנו. ממשק שנבנה לעבוד ליד הבריכה, על לפטופ או טאבלט, בלי לגלול בטבלאות.</p><div class="stag">60 שניות</div></div>
+      <div class="step"><div class="stepn">3</div><div class="stept">AquaTrack מסכם ושומר</div><p class="steptxt">לוחצים שמור — הסיכום הקליני נכתב אוטומטית, גרף ההתקדמות מתעדכן, ודוח לקופת חולים מוכן לשליחה.</p><div class="stag">AquaTrack</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="si">
+    <div class="ey">יכולות</div>
+    <h2 class="sh">כל מה שצריך<br>מנהל קליניקת הידרותרפיה</h2>
+    <div class="fg reveal">
+      <div class="feat"><div class="ficon"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><div class="ft">סיכום AquaTrack בעברית</div><p class="ftxt">הערות גולמיות הופכות לסיכום קליני מסודר ומקצועי — מותאם לשפה, לגיל המטופל ולאבחנה.</p></div></div>
+      <div class="feat"><div class="ficon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="ft">חלוקה ילדים / מבוגרים</div><p class="ftxt">הזנת גיל = קטגוריות אוטומטיות. 8 קטגוריות לילדים, 8 שונות למבוגרים. ללא הגדרה ידנית.</p></div></div>
+      <div class="feat"><div class="ficon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div><div class="ft">גרף התקדמות</div><p class="ftxt">כל טיפול מוסיף נקודה לגרף. ראיה ויזואלית ברורה לתהליך — להורים, לקופה, למטפל המפנה.</p></div></div>
+      <div class="feat"><div class="ficon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="ft">דוח מוכן לקופת חולים</div><p class="ftxt">כל הטיפולים, הסיכומים וההמלצות — מסמך מוכן לשליחה לקופה. בלחיצה אחת, בשניות.</p></div></div>
+      <div class="feat"><div class="ficon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="ft">חישוב שכר אוטומטי</div><p class="ftxt">כל מטפל מדווח שעות, המערכת מחשבת שכר לפי שעות. שכירים ופרילנסרים כאחד.</p></div></div>
+      <div class="feat"><div class="ficon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><div class="ft">המלצות שחרור</div><p class="ftxt">בסיום סדרת טיפולים — AquaTrack מייצר המלצה קלינית עם תוכנית שמירה, תדירות מומלצת וסימני אזהרה.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="age-bg">
+  <div class="si reveal">
+    <div class="ey">חלוקה חכמה</div>
+    <h2 class="sh">תרגיל אחד,<br>שני עולמות שונים</h2>
+    <p class="ss">טיפול בילד עם CP שונה מהותית משיקום ברך של מבוגר. AquaTrack מזהה את ההבדל ומציגה בדיוק מה שצריך.</p>
+    <div class="acards">
+      <div class="acard">
+        <div class="albl child">ילדים — מתחת לגיל 18</div>
+        <div class="at">קטגוריות לילדים</div>
+        <div class="as">מותאם לצרכים התפתחותיים ונוירולוגיים</div>
+        <div class="tags"><span class="tag">טונוס שרירי</span><span class="tag">שיווי משקל ויציבה</span><span class="tag">תנועה וגמישות</span><span class="tag">קפיצות</span><span class="tag">צלילה</span><span class="tag">שחייה</span><span class="tag">עזרים וציוד</span><span class="tag">תקשורת ושיתוף פעולה</span></div>
+      </div>
+      <div class="acard">
+        <div class="albl adult">מבוגרים — גיל 18 ומעלה</div>
+        <div class="at">קטגוריות למבוגרים</div>
+        <div class="as">מותאם לשיקום, כאב וחיזוק</div>
+        <div class="tags"><span class="tag">שיווי משקל</span><span class="tag">כוח וחיזוק שרירים</span><span class="tag">תנועתיות וגמישות</span><span class="tag">שיקום אורתופדי</span><span class="tag">נשימה וסיבולת</span><span class="tag">כאב ורלקסציה</span><span class="tag">שחייה</span><span class="tag">עזרים</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="si">
+    <div style="text-align:center"><div class="ey">מה אומרים המטפלים</div><h2 class="sh">הם כבר לא חוזרים<br>לאקסל</h2></div>
+    <div class="tgrid reveal">
+      <div class="testi"><div class="tstars"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><p class="tq">פעם הייתי מסיים יום ויושב עוד שעה לכתוב. היום לוחץ שמור ויוצא הביתה. שינוי אמיתי.</p><div class="tau"><div class="tav" style="background:#0062cc">מב</div><div><div class="tn">מיכל ברנשטיין</div><div class="tr">מטפל הידרותרפיה, ראשון לציון</div></div></div></div>
+      <div class="testi"><div class="tstars"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><p class="tq">הדוח לקופת חולים שלקח שעתיים — עכשיו מוכן תוך 3 דקות. הסיכום של AquaTrack מקצועי יותר ממה שכתבתי לבד.</p><div class="tau"><div class="tav" style="background:#007a6a">של</div><div><div class="tn">שירה לוי</div><div class="tr">מטפלת בבריכה טיפולית, חיפה</div></div></div></div>
+      <div class="testi"><div class="tstars"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><p class="tq">גרף ההתקדמות שמראה כיצד הילד מתקדם לאורך חודשים — הפך את השיחות עם ההורים לקלות ומקצועיות.</p><div class="tau"><div class="tav" style="background:#b45309">דא</div><div><div class="tn">דנה אפשטיין</div><div class="tr">מטפל הידרותרפיה ילדים, תל אביב</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pbg" id="pricing" style="text-align:center">
+  <div class="si">
+    <div class="ey">בטא</div>
+    <h2 class="sh">AquaTrack<br>בגרסת בטא</h2>
+    <p class="ss" style="margin:0 auto 36px">המערכת כרגע בשלב בדיקות עם קליניקות נבחרות.<br>רוצים להיות חלק מהבטא? צרו קשר.</p>
+    <button onclick="openBetaGate()" class="ctabtn" style="background:#0062cc;color:#fff;padding:14px 36px;border-radius:10px;font-family:'Heebo',sans-serif;font-weight:700;font-size:15px;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(0,98,204,.3)">כניסה לבטא ←</button>
+    <p style="font-size:12px;color:var(--faint);margin-top:14px">squadstudios.contact&#64;gmail.com</p>
+  </div>
+</section>
+
+<section>
+  <div class="si" style="text-align:center"><div class="ey">שאלות נפוצות</div><h2 class="sh">יש שאלות?</h2></div>
+  <div class="faqw">
+    <div class="faqi"><div class="faqq" onclick="faq(this)">האם הסיכומים מתאימים לדוחות רשמיים לקופת חולים?<svg class="faqchev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faqa">כן. הסיכומים נכתבים בשפה קלינית מקצועית ומותאמים לדרישות קופות החולים בישראל. ניתן לערוך לפני שליחה.</div></div>
+    <div class="faqi"><div class="faqq" onclick="faq(this)">איך המערכת יודעת להציג קטגוריות שונות לפי גיל?<svg class="faqchev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faqa">בעת הוספת מטופל מזינים גיל. מתחת ל-18 — מוצגות 8 קטגוריות לילדים. 18 ומעלה — 8 קטגוריות למבוגרים. הכל אוטומטי.</div></div>
+    <div class="faqi"><div class="faqq" onclick="faq(this)">האם המידע על המטופלים שמור בצורה בטוחה?<svg class="faqchev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faqa">כן. נתוני המטופלים מאוחסנים בשרת מוצפן (Supabase, תקן ISO 27001, שרתים באירופה) ומוגנים בהרשאות גישה ברמת שורה — רק הקליניקה שלכם רואה את הנתונים שלה. סיכומי ה-AI נוצרים דרך OpenAI ואינם נשמרים בשרתיהם מעבר לעיבוד הבקשה. הנתונים אינם נמכרים ואינם מועברים לצדדים שלישיים.</div></div>
+    <div class="faqi"><div class="faqq" onclick="faq(this)">האם צריך ידע טכנולוגי כדי להשתמש?<svg class="faqchev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faqa">לא. אם משתמשים בוואטסאפ — משתמשים ב-AquaTrack. ממשק פשוט, הכל בעברית, תמיכה מלאה.</div></div>
+    <div class="faqi"><div class="faqq" onclick="faq(this)">מה קורה אם רוצים לבטל?<svg class="faqchev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faqa">ביטול בלחיצה אחת, בכל זמן, ללא עמלות. כל הנתונים נשמרים.</div></div>
+  </div>
+</section>
+
+<section class="ctasec">
+  <div style="position:relative;max-width:680px;margin:0 auto;text-align:center">
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:100px;padding:6px 18px;margin-bottom:28px">
+      <div style="width:7px;height:7px;border-radius:50%;background:#4ade80"></div>
+      <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.06em;text-transform:uppercase">מטפלים כבר חוסכים שעות בשבוע</span>
+    </div>
+    <h2 style="font-weight:900;font-size:clamp(30px,5vw,52px);color:#fff;letter-spacing:-.03em;line-height:1.05;margin-bottom:16px;position:relative">
+      מוכנים להפסיק<br>לבזבז זמן על ניירת?
+    </h2>
+    <p style="color:rgba(255,255,255,.55);font-size:17px;max-width:420px;margin:0 auto 36px;line-height:1.7;position:relative">
+      7 ימים חינם, ללא כרטיס אשראי.<br>ביטול בלחיצה אחת בכל עת.
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;position:relative">
+      <button class="ctabtn" onclick="openBetaGate()" style="font-size:17px;padding:16px 48px;border-radius:10px;border:none;cursor:pointer">כניסה לבטא ←</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;position:relative">
+      <div style="display:flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.4)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        ללא כרטיס אשראי
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.4)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        עברית מלאה
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.4)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        ביטול בכל עת
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="flogo">
+    <div class="nlm" style="width:22px;height:22px;border-radius:6px"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="rgba(255,255,255,.8)" stroke-width="1"/><path d="M1.5 6c1-2.5 8-2.5 9 0" stroke="rgba(255,255,255,.9)" stroke-width="1" stroke-linecap="round"/><path d="M1.5 6c1 2.5 8 2.5 9 0" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-linecap="round"/></svg></div>
+    AquaTrack
+  </div>
+  <span>© 2026 Squad Studios · כל הזכויות שמורות · בנוי בישראל</span>
+  <span>squadstudios.contact&#64;gmail.com</span>
+</footer>
+
+
+
+
+
+<!-- ORDER SHEET -->
+<div id="order-sheet-bg" onclick="closeOrderSheet()"></div>
+<div id="order-sheet">
+  <div class="os-handle"></div>
+  <div class="os-head">
+    <div class="os-title">הצטרפו ל-AquaTrack</div>
+    <div class="os-sub">מלאו פרטים — נחזור עם קישור תשלום תוך שעות ספורות</div>
+  </div>
+  <div class="os-body">
+    <div id="os-form-wrap">
+      <div class="os-plan">
+        <div>
+          <div class="os-plan-name" id="os-plan-name">Pro</div>
+          <div class="os-plan-period">לחודש · ביטול בכל עת</div>
+        </div>
+        <div style="text-align:center">
+          <div class="os-plan-price">₪<span id="os-plan-price">349</span></div>
+        </div>
+      </div>
+      <div class="os-field"><label>שם מלא</label><input type="text" id="os-name" placeholder="שם פרטי ומשפחה" autocomplete="name"></div>
+      <div class="os-field"><label>מייל</label><input type="email" id="os-email" placeholder="your@email.com" dir="ltr" autocomplete="email"></div>
+      <div class="os-field"><label>טלפון</label><input type="tel" id="os-phone" placeholder="05X-XXXXXXX" autocomplete="tel"></div>
+      <div class="os-field"><label>שם הקליניקה</label><input type="text" id="os-clinic" placeholder="שם הקליניקה / בריכה"></div>
+      <button class="os-submit" id="os-submit" onclick="submitOrderSheet()">שלחו ← נחזור עם קישור תשלום</button>
+      <button class="os-cancel" onclick="closeOrderSheet()">ביטול</button>
+      <p class="os-note">לא נשלח ספאם · נחזור אליכם עם קישור תשלום מאובטח דרך invoice4u</p>
+    </div>
+    <div class="os-success" id="os-success">
+      <div class="os-success-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a7a4a" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h4>קיבלנו! תודה</h4>
+      <p>נשלח אליכם קישור תשלום מאובטח תוך שעות ספורות.<br>בינתיים תוכלו לנסות את הגרסה החינמית.</p>
+      <button onclick="closeOrderSheet();openBetaGate()" style="display:block;width:100%;padding:13px;background:#0062cc;color:#fff;border:none;border-radius:10px;font-family:'Heebo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;text-align:center;margin-bottom:10px">כניסה לבטא ←</button>
+      <button onclick="closeOrderSheet()" style="background:none;border:none;color:#a8b5c2;font-family:'Heebo',sans-serif;font-size:13px;cursor:pointer;padding:6px">סגור</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- BETA GATE -->
+<div id="beta-gate-bg" style="display:none;position:fixed;inset:0;z-index:8000;background:rgba(11,21,33,.6);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:24px;font-family:'Heebo',sans-serif;direction:rtl" onclick="if(event.target===this)closeBetaGate()">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.3);animation:bgin .22s cubic-bezier(.34,1.3,.64,1)">
+    <style>@keyframes bgin{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}</style>
+    <div style="background:linear-gradient(135deg,#1a2d40,#0062cc);padding:24px 28px 20px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px">AquaTrack</div>
+      <div style="font-weight:700;font-size:20px;color:#fff;line-height:1.25">כניסה לגרסת הבטא</div>
+    </div>
+    <div style="padding:24px 28px 22px">
+      <div style="font-size:13px;color:#5a7080;margin-bottom:20px;line-height:1.6">המערכת כרגע פתוחה לקליניקות נבחרות בלבד.<br>הכניסו את קוד הגישה שקיבלתם.</div>
+      <div id="beta-error" style="display:none;background:#fdecea;color:#b91c1c;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:700;margin-bottom:14px">קוד שגוי — נסו שוב</div>
+      <label style="display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a7080;margin-bottom:5px">קוד גישה</label>
+      <input type="password" id="beta-code" placeholder="הכניסו את הקוד שקיבלתם" style="width:100%;padding:12px 14px;border:1.5px solid #dde5ef;border-radius:10px;font-family:'Heebo',sans-serif;font-size:15px;outline:none;box-sizing:border-box;margin-bottom:14px;direction:rtl" onfocus="this.style.borderColor='#0062cc'" onblur="this.style.borderColor='#dde5ef'" onkeydown="if(event.key==='Enter')checkBetaCode()">
+      <button onclick="checkBetaCode()" style="width:100%;padding:13px;background:#0062cc;color:#fff;border:none;border-radius:10px;font-family:'Heebo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 16px rgba(0,98,204,.3);transition:background .15s" onmouseover="this.style.background='#004fa3'" onmouseout="this.style.background='#0062cc'">כניסה למערכת ←</button>
+      <button onclick="closeBetaGate()" style="display:block;width:100%;margin-top:10px;background:none;border:none;color:#a8b5c2;font-family:'Heebo',sans-serif;font-size:13px;cursor:pointer;padding:6px">ביטול</button>
+      <p style="text-align:center;font-size:11px;color:#a8b5c2;margin-top:12px;line-height:1.6">אין לכם קוד? כתבו לנו:<br>squadstudios.contact&#64;gmail.com</p>
+    </div>
+  </div>
+</div>
+
+l
+
+<script>
+/* ── Order Sheet ── */
+function showOrderSheet(plan,price){
+  var sh=document.getElementById('order-sheet');
+  var bg=document.getElementById('order-sheet-bg');
+  var pn=document.getElementById('os-plan-name');
+  var pp=document.getElementById('os-plan-price');
+  var fw=document.getElementById('os-form-wrap');
+  var sc=document.getElementById('os-success');
+  if(!sh||!bg)return;
+  if(pn)pn.textContent=plan;
+  if(pp)pp.textContent=price;
+  if(fw)fw.style.display='block';
+  if(sc)sc.style.display='none';
+  sh.classList.add('open');
+  bg.classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(function(){var n=document.getElementById('os-name');if(n)n.focus();},400);
+}
+function closeOrderSheet(){
+  var sh=document.getElementById('order-sheet');
+  var bg=document.getElementById('order-sheet-bg');
+  if(sh)sh.classList.remove('open');
+  if(bg)bg.classList.remove('open');
+  document.body.style.overflow='';
+}
+function submitOrderSheet(){
+  var name=document.getElementById('os-name').value.trim();
+  var email=document.getElementById('os-email').value.trim();
+  var phone=document.getElementById('os-phone').value.trim();
+  var clinic=document.getElementById('os-clinic').value.trim();
+  var plan=document.getElementById('os-plan-name').textContent;
+  var price=document.getElementById('os-plan-price').textContent;
+  if(!name||!email){ showLandingToast('נא למלא שם ומייל'); return; }
+  var btn=document.getElementById('os-submit');
+  if(btn){btn.disabled=true;btn.textContent='שולח...';}
+  var subj=encodeURIComponent('לקוח חדש AquaTrack - '+plan);
+  var ln='\n';
+  var body=encodeURIComponent('שם: '+name+ln+'מייל: '+email+ln+'טלפון: '+phone+ln+'קליניקה: '+clinic+ln+'חבילה: '+plan+' '+price);
+  window.location.href='mailto:squadstudios.contact@gmail.com?subject='+subj+'&body='+body;
+  setTimeout(function(){
+    var fw=document.getElementById('os-form-wrap');
+    var sc=document.getElementById('os-success');
+    if(fw)fw.style.display='none';
+    if(sc)sc.style.display='block';
+    if(btn){btn.disabled=false;btn.textContent='שלחו ← נחזור עם קישור תשלום';}
+  },800);
+}
+
+/* ── Beta Gate ── */
+function showLandingToast(msg){
+  var t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#b91c1c;color:#fff;font-family:Heebo,sans-serif;font-weight:700;font-size:14px;padding:12px 24px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.25);direction:rtl';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(function(){t.remove();},3500);
+}
+/* ── BETA GATE — SOFT ENTRY ONLY, NOT A SECURITY BOUNDARY ──────────────────
+   These SHA-256 hashes gate the "Request Access" modal on the landing page.
+   PURPOSE: friction / invitation-only UX during the beta rollout period.
+   NOT a security control:
+     • The hashes are client-side and can be reversed by a motivated user
+       (short codes are brute-forceable in seconds).
+     • Real access control is enforced by Supabase Auth (email+password) and
+       server-side RLS — a user without a valid Supabase account cannot log in
+       or read any data regardless of whether they bypassed this gate.
+     • If you ever want this to be a real secret, move verification to a
+       server-side Edge Function and never ship the hashes to the browser.
+   ────────────────────────────────────────────────────────────────────────── */
+var _BETA_HASHES = [
+  'fa3362605d4ed64562046f8a47b9873a378e624e3c1970190f85d9971e48bfb3',
+  '56e4e7992ca202d7656aa996b1d9cf20699cdadb2bf89c535ae19f5afa6e9b56',
+  '9f2aa6e51cb818aabd83423a68ea27d3bd2959cdbc2acb5ac91ae8836d12f087',
+  '64a6b3611ee20510e23e990389be70c94dbe6c1f655b6bb643d1a2689e5b7ffa',
+  'ec189984c5b36432f04401eb55b916a4801153d10b627bc4cc590382e27d1aa8'
+];
+
+async function _sha256(str){
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+
+function openBetaGate(){
+  var bg=document.getElementById('beta-gate-bg');
+  if(bg){
+    bg.style.display='flex';
+    setTimeout(function(){
+      var inp=document.getElementById('beta-code');
+      if(inp)inp.focus();
+    },200);
+  }
+}
+function closeBetaGate(){
+  var bg=document.getElementById('beta-gate-bg');
+  if(bg)bg.style.display='none';
+  var inp=document.getElementById('beta-code');
+  if(inp)inp.value='';
+  var err=document.getElementById('beta-error');
+  if(err)err.style.display='none';
+}
+async function checkBetaCode(){
+  var inp=document.getElementById('beta-code');
+  var err=document.getElementById('beta-error');
+  if(!inp)return;
+  var code=inp.value.trim().toLowerCase();
+  var hash = await _sha256(code);
+  if(_BETA_HASHES.indexOf(hash)>-1){
+    window.location.href='aquatrack-pro.html';
+  } else {
+    if(err)err.style.display='block';
+    inp.value='';
+    inp.focus();
+    setTimeout(function(){if(err)err.style.display='none';},3000);
+  }
+}
+
+/* ── Live clock in demo ── */
+function mc(){
+  var d=new Date();
+  var s=d.toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  var el=document.getElementById('mclk');
+  if(el)el.textContent=s;
+}
+setInterval(mc,1000);
+mc();
+
+/* ── FAQ ── */
+function faq(el){el.parentElement.classList.toggle('open');}
+</script>
+
+</body>
+</html>

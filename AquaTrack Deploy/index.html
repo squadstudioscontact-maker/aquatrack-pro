@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=aquatrack-pro.html">
+  <title>AquaTrack Pro</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:'Segoe UI',Arial,sans-serif;
+      background:linear-gradient(135deg,#0a1628 0%,#0062cc 100%);
+      min-height:100vh;
+      display:flex;align-items:center;justify-content:center;
+      direction:rtl;
+    }
+    .wrap{text-align:center;color:#fff;padding:40px 24px}
+    .logo{
+      width:72px;height:72px;border-radius:18px;
+      background:rgba(255,255,255,.15);backdrop-filter:blur(12px);
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto 20px;font-size:32px;
+      border:1.5px solid rgba(255,255,255,.25);
+    }
+    h1{font-size:22px;font-weight:700;margin-bottom:8px;letter-spacing:-.3px}
+    p{font-size:14px;opacity:.7;margin-bottom:24px}
+    .spinner{
+      width:28px;height:28px;border:3px solid rgba(255,255,255,.25);
+      border-top-color:#fff;border-radius:50%;
+      animation:spin .8s linear infinite;margin:0 auto;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    a{color:#fff;opacity:.6;font-size:13px;display:block;margin-top:16px;text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">💧</div>
+    <h1>AquaTrack Pro</h1>
+    <p>מערכת ניהול ידרותרפיה</p>
+    <div class="spinner"></div>
+    <a href="aquatrack-pro.html">לחץ כאן אם הדף לא נטען אוטומטית</a>
+  </div>
+  <script>
+    // Instant redirect — meta-refresh above is the fallback for no-JS environments
+    window.location.replace('aquatrack-pro.html');
+  </script>
+</body>
+</html>

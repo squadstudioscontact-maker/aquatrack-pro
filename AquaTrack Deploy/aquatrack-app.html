@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<!-- © 2026 Squad Studios | כל הזכויות שמורות | Unauthorized copying or distribution prohibited | squadstudios.contact@gmail.com -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src  'self' 'unsafe-inline';
+  style-src   'self' 'unsafe-inline' https://fonts.googleapis.com;
+  font-src    'self' https://fonts.gstatic.com;
+  connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.openai.com https://fonts.googleapis.com;
+  img-src     'self' data: blob:;
+  object-src  'none';
+  base-uri    'self';
+  frame-ancestors 'none';
+  form-action 'self';
+">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>AquaTrack — מעקב טיפול</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0284c7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AquaTrack">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+:root {
+  --bg: #f0f4f8;
+  --white: #ffffff;
+  --border: #e2e8f0;
+  --blue: #0284c7;
+  --blue-light: #e0f2fe;
+  --blue-dark: #0369a1;
+  --text: #0f172a;
+  --muted: #64748b;
+  --green: #10b981;
+  --green-light: #d1fae5;
+  --yellow: #f59e0b;
+  --yellow-light: #fef3c7;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --ink: #0f172a;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Heebo', sans-serif;
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  direction: rtl;
+}
+
+/* ── APP SHELL ── */
+.app { display: flex; height: calc(100vh - 20px); overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-top {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.role-tag {
+  margin-bottom: 12px;
+  padding: 0 2px;
+}
+.role-tag .role-name {
+  font-family: 'Heebo', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  display: block;
+}
+.role-tag .role-sub {
+  font-family: 'Heebo', sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  margin-top: 1px;
+}
+.search-box {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  direction: rtl;
+}
+.search-box:focus { border-color: var(--blue); }
+.patient-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+.patient-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 2px;
+}
+.patient-item:hover { background: var(--bg); }
+.patient-item.active { background: var(--blue-light); }
+.p-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+  flex-shrink: 0;
+}
+.p-name { font-weight: 700; font-size: 13px; }
+.p-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+/* Progress ring replaces old p-badge */
+.p-ring { flex-shrink: 0; position: relative; width: 34px; height: 34px; }
+.p-ring svg { transform: rotate(-90deg); }
+.p-ring-track { fill: none; stroke: var(--border); stroke-width: 3; }
+.p-ring-fill  { fill: none; stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
+.p-ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--muted); line-height: 1; }
+
+/* Bulk-action mini-buttons in category header */
+.bulk-btn { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--white); color: var(--muted); cursor: pointer; transition: all .12s; font-family: 'Heebo',sans-serif; }
+.bulk-btn:hover { border-color: var(--green); color: var(--green); }
+.bulk-btn.bulk-active { background: var(--green-light); border-color: var(--green); color: #065f46; }
+.bulk-btn.bulk-clear:hover { border-color: var(--red); color: var(--red); }
+.add-btn {
+  margin: 8px;
+  padding: 10px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.15s;
+}
+.add-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Top bar */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-patient { font-weight: 700; font-size: 18px; }
+.topbar-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+/* Tab bar */
+.tabs {
+  display: flex;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.tab {
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--blue); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* Content area */
+.content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+/* ── SESSION VIEW ── */
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.session-date-row {
+  display: flex; gap: 10px; align-items: center;
+}
+.date-input {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  background: var(--white);
+  color: var(--text);
+  outline: none;
+}
+.date-input:focus { border-color: var(--blue); }
+.session-num-badge {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 100px;
+}
+
+/* Category sections */
+.category {
+  margin-bottom: 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.category-header {
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.category-header:hover { background: var(--blue-light); }
+.cat-title { display: flex; align-items: center; gap: 8px; }
+.cat-icon { font-size: 16px; }
+.cat-count {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  background: var(--border);
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+.cat-chevron {
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.category.collapsed .cat-chevron { transform: rotate(-90deg); }
+.category.collapsed .exercise-grid { display: none; }
+
+/* Exercise grid */
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--border);
+}
+.exercise-item {
+  background: var(--white);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 0.1s;
+}
+.exercise-item:hover { background: #fafafa; }
+.ex-name {
+  font-size: 13px;
+  flex: 1;
+  line-height: 1.3;
+}
+.ex-buttons {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.ex-btn {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+  line-height: 1;
+}
+.ex-btn:hover { transform: scale(1.1); }
+.ex-btn.done {
+  background: var(--green-light);
+  border-color: var(--green);
+}
+.ex-btn.partial {
+  background: var(--yellow-light);
+  border-color: var(--yellow);
+}
+.ex-btn.failed {
+  background: var(--red-light);
+  border-color: var(--red);
+}
+
+/* Summary bar */
+.summary-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+}
+.summary-counts {
+  display: flex;
+  gap: 16px;
+}
+.count-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.count-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.save-btn {
+  padding: 10px 28px;
+  background: var(--blue);
+  color: var(--white);
+  border: none;
+  border-radius: 100px;
+  font-family: 'Heebo', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+}
+.save-btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+.save-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* notes */
+.notes-row {
+  margin-bottom: 16px;
+}
+.notes-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--white);
+  resize: none;
+  min-height: 70px;
+  outline: none;
+  direction: rtl;
+}
+.notes-input:focus { border-color: var(--blue); }
+
+/* ── HISTORY VIEW ── */
+.history-list { display: flex; flex-direction: column; gap: 12px; }
+.history-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.history-top {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.history-top:hover { background: #fafafa; }
+.history-date { font-weight: 700; font-size: 14px; }
+.history-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.history-stats {
+  display: flex; gap: 8px;
+}
+.stat-pill {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+.pill-green { background: var(--green-light); color: #065f46; }
+.pill-yellow { background: var(--yellow-light); color: #92400e; }
+.pill-red { background: var(--red-light); color: #991b1b; }
+.history-body {
+  border-top: 1px solid var(--border);
+  padding: 14px 16px;
+  display: none;
+}
+.history-card.open .history-body { display: block; }
+.history-summary {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+.history-exercises {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.ex-tag {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+.ex-tag.done { background: var(--green-light); border-color: rgba(16,185,129,.3); color: #065f46; }
+.ex-tag.partial { background: var(--yellow-light); border-color: rgba(245,158,11,.3); color: #92400e; }
+.ex-tag.failed { background: var(--red-light); border-color: rgba(239,68,68,.3); color: #991b1b; }
+.soap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.soap-cell { background: #f8fbff; border: 1px solid #dbeafe; border-radius: 8px; padding: 9px 11px; }
+.soap-cell.soap-plan { grid-column: span 2; }
+.soap-lbl { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+.soap-val { font-size: 12px; color: var(--text); line-height: 1.6; }
+.manual-summary-area { width:100%; min-height:72px; padding:9px 11px; border:1.5px solid var(--blue); border-radius:8px; font-family:'Heebo',sans-serif; font-size:13px; color:var(--text); resize:vertical; direction:rtl; box-sizing:border-box; margin-bottom:8px; outline:none; }
+.history-edit-row { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+.history-edit-btn { font-size:11px; font-weight:700; padding:4px 12px; border-radius:6px; border:1.5px solid var(--blue); background:transparent; color:var(--blue); cursor:pointer; }
+.history-edit-btn:hover { background:var(--blue-light); }
+.history-save-btn { font-size:11px; font-weight:700; padding:4px 12px; border-radius:6px; border:none; background:var(--blue); color:#fff; cursor:pointer; }
+.history-save-btn:hover { background:var(--blue-dark); }
+.history-chevron { transition: transform .2s; color: var(--muted); font-size:13px; }
+.history-card.open .history-chevron { transform: rotate(180deg); }
+
+/* ── PROGRESS VIEW ── */
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.progress-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.progress-title { font-weight: 700; font-size: 14px; margin-bottom: 14px; }
+.progress-item { margin-bottom: 12px; }
+.progress-item:last-child { margin-bottom: 0; }
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 12px; margin-bottom: 5px;
+}
+.progress-val { color: var(--muted); }
+.progress-bar {
+  height: 7px;
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: var(--blue);
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ── EMPTY & MISC ── */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+.empty-title { font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 6px; }
+
+.btn-sm {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-sm:hover { border-color: var(--blue); color: var(--blue); }
+
+.loading-dots { display: inline-flex; gap: 3px; align-items: center; }
+.ld { width: 5px; height: 5px; background: currentColor; border-radius: 50%; animation: lb 1.2s infinite; }
+.ld:nth-child(2) { animation-delay: .2s; }
+.ld:nth-child(3) { animation-delay: .4s; }
+@keyframes lb { 0%,80%,100%{transform:scale(.6);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+/* Modal */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 28px;
+  width: 420px;
+  max-width: 95vw;
+}
+.modal h3 { font-weight: 700; font-size: 17px; margin-bottom: 16px; }
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  direction: rtl;
+}
+.field input:focus, .field textarea:focus { border-color: var(--blue); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.btn-primary {
+  padding: 10px 24px;
+  background: var(--blue);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Heebo', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn-primary:hover { background: var(--blue-dark); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── MOBILE PATIENT BOTTOM SHEET ── */
+.mobile-patient-btn {
+  display: none;
+  align-items: center; gap: 6px;
+  padding: 6px 14px 6px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  background: var(--bg);
+  cursor: pointer;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--text);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.mobile-patient-btn:hover { border-color: var(--blue); color: var(--blue); }
+.mobile-sheet-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(0,0,0,.45);
+  align-items: flex-end;
+  animation: fadeIn .18s ease;
+}
+.mobile-sheet-overlay.open { display: flex; }
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+.mobile-sheet {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp .22s ease;
+}
+@keyframes slideUp { from { transform:translateY(60px);opacity:0 } to { transform:translateY(0);opacity:1 } }
+.mobile-sheet-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 0;
+}
+.mobile-sheet-header {
+  padding: 14px 18px 10px;
+  font-weight: 700; font-size: 15px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.mobile-sheet-close {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: none; cursor: pointer;
+  font-size: 16px; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.mobile-sheet-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width: 640px) {
+  /* Hide desktop sidebar — replaced by bottom sheet */
+  .sidebar { display: none; }
+
+  /* Use dynamic viewport height to avoid browser chrome overlap */
+  .app { height: 100dvh; height: -webkit-fill-available; }
+  body { min-height: 100dvh; min-height: -webkit-fill-available; }
+
+  /* Compact topbar */
+  .topbar { padding: 10px 14px; }
+  .topbar-patient { font-size: 15px; }
+  .topbar-meta { font-size: 11px; }
+
+  /* Show mobile patient picker button */
+  .mobile-patient-btn { display: flex; }
+
+  /* Tabs at TOP but compact */
+  .tabs { padding: 0 8px; }
+  .tab { flex: 1; text-align: center; padding: 10px 4px; font-size: 12px; }
+
+  /* Content area with bottom padding so save bar doesn't cover it */
+  .content { padding: 12px 14px 90px; }
+
+  /* BIG touch targets for wet-finger pool use */
+  .ex-btn { width: 44px; height: 44px; border-radius: 10px; font-size: 17px; }
+  .ex-buttons { gap: 6px; }
+  .exercise-item { padding: 13px 12px; min-height: 56px; }
+  .category-header { padding: 14px 16px; min-height: 52px; }
+  .patient-item { padding: 13px 12px; min-height: 60px; }
+  .add-btn { padding: 14px; font-size: 14px; }
+
+  /* Exercise grid single column */
+  .exercise-grid { grid-template-columns: 1fr; }
+
+  /* Summary bar — stack on mobile */
+  .summary-bar { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+  .summary-counts { gap: 14px; }
+  .count-item { font-size: 14px; }
+  .count-dot { width: 12px; height: 12px; }
+  /* Full-width save button */
+  .save-btn { flex: 1 1 100%; justify-content: center; padding: 14px 20px; font-size: 15px; border-radius: 12px; }
+
+  /* Notes textarea: 16px prevents iOS auto-zoom */
+  .notes-input { font-size: 16px; }
+  .date-input { font-size: 16px; }
+
+  /* Progress grid single column */
+  .progress-grid { grid-template-columns: 1fr; }
+
+  /* History cards full width */
+  .history-stats { flex-wrap: wrap; gap: 4px; }
+
+  /* Session header compact */
+  .session-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .session-date-row { width: 100%; }
+  .date-input { flex: 1; }
+}
+</style>
+</head>
+<body style="color-scheme:light">
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="9" stroke="#0284c7" stroke-width="1.5"/>
+        <path d="M3 10c2-5 12-5 14 0" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M3 10c2 5 12 5 14 0" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      AquaTrack
+    </div>
+    <input class="search-box" placeholder="חיפוש מטופל..." oninput="filterPatients(this.value)">
+  </div>
+  <div class="patient-scroll" id="patient-scroll"></div>
+  <button class="add-btn" onclick="openModal()">+ הוסף מטופל</button>
+</aside>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="empty" style="margin:auto">
+    <div class="empty-icon">👈</div>
+    <div class="empty-title">בחר מטופל מהרשימה</div>
+    <div style="font-size:13px;color:var(--muted)">או הוסף מטופל חדש</div>
+  </div>
+</div>
+
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" style="
+  position:fixed;inset:0;z-index:500;
+  background:linear-gradient(135deg,#0d1b2a,#1a2d40);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Heebo',sans-serif;direction:rtl;padding:20px;
+">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.35);overflow:hidden">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#1a2d40,#0284c7);padding:24px 28px 20px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
+        <svg width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/><path d="M3 10c2-5 12-5 14 0" stroke="rgba(255,255,255,.95)" stroke-width="1.5" stroke-linecap="round"/><path d="M3 10c2 5 12 5 14 0" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span style="font-weight:700;font-size:17px;color:#fff">AquaTrack</span>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,.6)">מסך הטיפול</div>
+    </div>
+    <!-- Step 1: Role selection -->
+    <div id="step-role" style="padding:24px 28px">
+      <div style="font-weight:700;font-size:17px;color:#0c1420;margin-bottom:6px">ברוכים הבאים</div>
+      <div style="font-size:13px;color:#6b7d8f;margin-bottom:16px">הכניסו את שמכם ובחרו תפקיד</div>
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a7080;margin-bottom:5px">שם מלא</label>
+        <input type="text" id="user-fullname" placeholder="שם פרטי ומשפחה" autocomplete="name" maxlength="100"
+          style="width:100%;padding:11px 14px;border:1.5px solid #dde5ef;border-radius:10px;font-family:'Heebo',sans-serif;font-size:15px;color:#0c1420;background:#f7f9fc;outline:none;box-sizing:border-box;direction:rtl"
+          onfocus="this.style.borderColor='#0284c7';this.style.background='#fff'"
+          onblur="this.style.borderColor='#dde5ef';this.style.background='#f7f9fc'"
+          onkeydown="if(event.key==='Enter')document.querySelector('[onclick*=selectRole]')?.click()">
+      </div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a7080;margin-bottom:10px">תפקיד</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button onclick="selectRole('owner')" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:1.5px solid #dde5ef;background:#f7f9fc;cursor:pointer;font-family:'Heebo',sans-serif;transition:all .15s;text-align:right" onmouseover="this.style.borderColor='#0284c7';this.style.background='#e8f4fd'" onmouseout="this.style.borderColor='#dde5ef';this.style.background='#f7f9fc'">
+          <div style="width:40px;height:40px;border-radius:10px;background:#0062cc18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0062cc" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#0c1420">בעלים / מנהל</div>
+            <div style="font-size:11px;color:#6b7d8f;margin-top:2px">צפייה בכל המטופלים וכל המטפלים</div>
+          </div>
+        </button>
+        <button onclick="selectRole('therapist')" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:1.5px solid #dde5ef;background:#f7f9fc;cursor:pointer;font-family:'Heebo',sans-serif;transition:all .15s;text-align:right" onmouseover="this.style.borderColor='#0284c7';this.style.background='#e8f4fd'" onmouseout="this.style.borderColor='#dde5ef';this.style.background='#f7f9fc'">
+          <div style="width:40px;height:40px;border-radius:10px;background:#007a6a18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007a6a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#0c1420">מטפל</div>
+            <div style="font-size:11px;color:#6b7d8f;margin-top:2px">צפייה במטופלים שלי בלבד</div>
+          </div>
+        </button>
+      </div>
+    </div>
+    <!-- Step 2: Therapist selection (shown only for therapist role) -->
+    <div id="step-therapist" style="display:none;padding:24px 28px">
+      <button onclick="backToRole()" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:#6b7d8f;font-family:'Heebo',sans-serif;font-size:13px;cursor:pointer;padding:0;margin-bottom:16px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        חזרה
+      </button>
+      <div style="font-weight:700;font-size:17px;color:#0c1420;margin-bottom:6px">מי אתה?</div>
+      <div style="font-size:13px;color:#6b7d8f;margin-bottom:20px">בחר את שמך מהרשימה</div>
+      <div id="login-list" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PATIENT MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h3>הוסף מטופל חדש</h3>
+    <div class="field"><label>שם מלא</label><input id="f-name" placeholder="שם פרטי ומשפחה" maxlength="100"></div>
+    <div class="field"><label>גיל</label><input id="f-age" type="number" placeholder="שנים" min="0" max="120"></div>
+    <div class="field"><label>אבחנה / רקע</label><input id="f-diag" placeholder="למשל: סינדרום וויליאמס, CP, ASD..." maxlength="200"></div>
+    <div class="field"><label>מטרת הטיפול</label><input id="f-goal" placeholder="למשל: שיפור שיווי משקל, חיזוק שרירים..." maxlength="300"></div>
+    <div class="modal-actions">
+      <button class="btn-sm" onclick="closeModal()">ביטול</button>
+      <button class="btn-primary" onclick="addPatient()">הוסף</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SECURITY: HTML escape helper ──
+function esc(s){if(s==null)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+// ── DATA ──
+const CATEGORIES_CHILDREN = [
+  {
+    id: 'tonus', name: 'טונוס שרירי', icon: '💪',
+    exercises: ['היפוטוניה','היפרטוניה','טונוס גפיים עליונות','טונוס גפיים תחתונות','טונוס פלג גוף עליון','טונוס פלג גוף תחתון','חולשת שרירים כללית','חוסר יציבות גו']
+  },
+  {
+    id: 'balance_kids', name: 'שיווי משקל ויציבה', icon: '⚖️',
+    exercises: ['שיווי משקל סטטי','שיווי משקל דינמי','יציבה בישיבה','יציבה בעמידה','הליכה במים','הפניה ימין/שמאל','כפות רגליים','שיווי משקל על רגל אחת']
+  },
+  {
+    id: 'movement_kids', name: 'תנועה וגמישות', icon: '🤸',
+    exercises: ['טווח תנועה כתפיים','טווח תנועה ירכיים','טווח תנועה ברכיים','גמישות עמוד שדרה','גמישות גפיים עליונות','גמישות גפיים תחתונות','תיאום עין-יד','תיאום גפיים']
+  },
+  {
+    id: 'jumps', name: 'קפיצות', icon: '🦘',
+    exercises: ['קפיצה במקום','קפיצה ממדרגה נמוכה','קפיצה ממדרגה בינונית','קפיצה ממדרגה גבוהה','קפיצה מהמעקה בישיבה','קפיצה מהמעקה בעמידה','קפיצה לעומק']
+  },
+  {
+    id: 'dive', name: 'צלילה', icon: '🤽',
+    exercises: ['הכנסת פנים למים','צלילה רדודה','צלילה 90°','צלילה 120°','צלילה 140°','צלילה 220°','שהייה מתחת למים']
+  },
+  {
+    id: 'swim_kids', name: 'שחייה', icon: '🏊',
+    exercises: ['ציפה עם תמיכה','ציפה עצמאית','הליכה בבריכה','הליכה קיר הבריכה','גב — שחייה','בטן — שחייה','נשימה במים','בעיטות רגליים']
+  },
+  {
+    id: 'equipment_kids', name: 'עזרים וציוד', icon: '🎯',
+    exercises: ['אבוב','כדור','חישוק','מגלשה','מדרגות','מנהרה','סולם','נדנדה','מוט אחיזה','סוסון','מזרון','קערה וסטיבולרית','סנפירים','משקולות','חבל','אוטו']
+  },
+  {
+    id: 'communication', name: 'תקשורת ושיתוף פעולה', icon: '🗣️',
+    exercises: ['מילוי הוראות פשוטות','מילוי הוראות מורכבות','שיתוף פעולה עם המטפל','ביטוי צרכים','קשר עין','תגובה לשמו','משחק משותף','ויסות רגשי']
+  }
+];
+
+const CATEGORIES_ADULTS = [
+  {
+    id: 'balance_adults', name: 'שיווי משקל', icon: '⚖️',
+    exercises: ['שיווי משקל סטטי','שיווי משקל דינמי','הליכה קדימה/אחורה','הליכה צידית','עמידה על רגל אחת','הליכה על קצות אצבעות','שיווי משקל על משטח לא יציב','מעברי ישיבה-עמידה']
+  },
+  {
+    id: 'strength', name: 'כוח וחיזוק שרירים', icon: '💪',
+    exercises: ['חיזוק גפיים עליונות','חיזוק גפיים תחתונות','חיזוק שרירי גו','חיזוק שרירי בטן','חיזוק שרירי גב','חיזוק שרירי ירך','חיזוק שרירי שוק','עבודה עם התנגדות']
+  },
+  {
+    id: 'movement_adults', name: 'תנועתיות וגמישות', icon: '🤸',
+    exercises: ['טווח תנועה כתף','טווח תנועה מרפק','טווח תנועה ירך','טווח תנועה ברך','טווח תנועה קרסול','גמישות עמוד שדרה','מתיחות שרירים','ניידות מפרקים']
+  },
+  {
+    id: 'ortho', name: 'שיקום אורתופדי', icon: '🦴',
+    exercises: ['שיקום לאחר ניתוח ברך','שיקום לאחר ניתוח ירך','שיקום כתף','שיקום עמוד שדרה','שיקום קרסול','הליכה לאחר שבר','שיקום לאחר החלפת מפרק','חיזוק סביב המפרק']
+  },
+  {
+    id: 'breathing', name: 'נשימה וסיבולת', icon: '🫁',
+    exercises: ['תרגילי נשימה','הרחבת ריאות','שחייה אירובית','הליכה מהירה','ריצה קלה במים','סיבולת לב-ריאה','הפחתת קצב לב','נשימה בזמן תנועה']
+  },
+  {
+    id: 'pain', name: 'כאב ורלקסציה', icon: '🧘',
+    exercises: ['רלקסציה בחום','הפחתת כאב גב','הפחתת כאב מפרקים','מתיחות עדינות','עיסוי במים','ויסות מתח שרירי','תנועה ללא כאב','תרגילי הרפיה']
+  },
+  {
+    id: 'swim_adults', name: 'שחייה', icon: '🏊',
+    exercises: ['שחייה חופשית','שחייה על הגב','חתירה','פרפר','ציפה','שיפור טכניקה','שחייה בקצב','שחייה למרחק']
+  },
+  {
+    id: 'equipment_adults', name: 'עזרים', icon: '🎯',
+    exercises: ['אטב','לוח שחייה','מוט','חגורת ציפה','משקולות','גומיות התנגדות','אבוב','סנפירים']
+  }
+];
+
+const COLORS = ['#0284c7','#10b981','#8b5cf6','#f59e0b','#ec4899','#06b6d4'];
+const SUPA_URL = 'https://pkhjccktmqhpllvypmtk.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBraGpjY2t0bXFocGxsdnlwbXRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwMjk3MDEsImV4cCI6MjA4OTYwNTcwMX0.PJOmFB6FOOpPOW8jl8ofwLkWxFbozXEg-f01QEtZS1A';
+
+// Load shared data from aquatrack-pro (aqpro_ keys)
+function loadSharedData(){
+  function _safeArr(raw){
+    try{ const v=JSON.parse(raw||'[]'); return Array.isArray(v)?v:[]; }
+    catch(_){ return []; }
+  }
+  function _str(v,max){ return typeof v==='string'?v.slice(0,max):String(v||'').slice(0,max); }
+  function _int(v,def,lo,hi){ const n=parseInt(v,10); return isFinite(n)?Math.min(hi,Math.max(lo,n)):def; }
+
+  // Sanitize each staff member: keep only expected scalar fields, clamp lengths
+  function _staff(s){
+    if(!s||typeof s!=='object') return null;
+    const id=_str(s.id,128); if(!id) return null;
+    return { id, name:_str(s.name,100)||'?', role:_str(s.role,80)||'' };
+  }
+  // Sanitize each patient: keep only fields used by app.html, clamp & type-check
+  function _patient(p){
+    if(!p||typeof p!=='object') return null;
+    const id=_str(p.id,128); if(!id) return null;
+    const age=p.age!=null?_int(p.age,'',0,120):'';
+    return {
+      id, name:_str(p.name,100)||'?',
+      age, diagnosis:_str(p.diagnosis,200),
+      therapistId:_str(p.therapistId,128),
+      goal:_str(p.goal,300),
+      totalSessions:_int(p.totalSessions,12,1,999),
+      archived:p.archived===true,
+    };
+  }
+
+  staffList = _safeArr(localStorage.getItem('aqpro_staff')).map(_staff).filter(Boolean);
+  patients  = _safeArr(localStorage.getItem('aqpro_patients')).map(_patient).filter(Boolean);
+}
+
+let staffList=[];
+let patients=[];
+let sessions=JSON.parse(localStorage.getItem('aq_sessions')||'{}');
+let currentPatient=null;
+let currentTherapist=null;
+let currentTab='session';
+let exerciseState={};
+let sessionNotes='';
+let sessionDate=todayStr();
+
+// ── AI RATE LIMIT (per-patient, 30 s cooldown) ────────────────────────────
+const _aiRateLimit = {};
+const AI_COOLDOWN_MS = 30000;
+function canCallAI(patientId) {
+  const now = Date.now();
+  if (_aiRateLimit[patientId] && now - _aiRateLimit[patientId] < AI_COOLDOWN_MS) return false;
+  _aiRateLimit[patientId] = now;
+  return true;
+}
+function aiCooldownRemaining(patientId) {
+  const last = _aiRateLimit[patientId] || 0;
+  return Math.max(0, Math.ceil((AI_COOLDOWN_MS - (Date.now() - last)) / 1000));
+}
+
+// ── AI RESPONSE VALIDATOR ─────────────────────────────────────────────────
+function validateAIResponse(parsed) {
+  if (!parsed || typeof parsed !== 'object') throw new Error('AI_INVALID_RESPONSE');
+  const out = {};
+
+  // summary: string, max 1000 chars
+  out.summary = typeof parsed.summary === 'string'
+    ? parsed.summary.slice(0, 1000).trim()
+    : '';
+
+  // progress: integer 0-100; fall back to null (caller decides default)
+  if (typeof parsed.progress === 'number' && isFinite(parsed.progress)) {
+    out.progress = Math.min(100, Math.max(0, Math.round(parsed.progress)));
+  } else {
+    out.progress = null;
+  }
+
+  // soap: object with string fields S/O/A/P, each max 1500 chars
+  if (parsed.soap && typeof parsed.soap === 'object' && !Array.isArray(parsed.soap)) {
+    out.soap = {
+      S: typeof parsed.soap.S === 'string' ? parsed.soap.S.slice(0, 1500).trim() : '',
+      O: typeof parsed.soap.O === 'string' ? parsed.soap.O.slice(0, 1500).trim() : '',
+      A: typeof parsed.soap.A === 'string' ? parsed.soap.A.slice(0, 1500).trim() : '',
+      P: typeof parsed.soap.P === 'string' ? parsed.soap.P.slice(0, 1500).trim() : '',
+    };
+  } else {
+    out.soap = null;
+  }
+
+  // recommendations: string, max 500 chars
+  out.recommendations = typeof parsed.recommendations === 'string'
+    ? parsed.recommendations.slice(0, 500).trim()
+    : '';
+
+  return out;
+}
+
+// ── NOTES AUTOSAVE ────────────────────────────────────────────────────────
+let _notesTimer=null;
+function _notesKey(){ return currentPatient?'aq_draft_notes_'+currentPatient.id+'_'+sessionDate:null; }
+function autosaveNotes(val){
+  sessionNotes=val;
+  clearTimeout(_notesTimer);
+  _notesTimer=setTimeout(function(){
+    var k=_notesKey();
+    if(k) try{ localStorage.setItem(k, val); }catch(e){}
+    var ind=document.getElementById('notes-saved-ind');
+    if(ind){ ind.style.opacity='1'; setTimeout(function(){ ind.style.opacity='0'; },1200); }
+  },220);
+}
+function loadDraftNotes(){
+  var k=_notesKey();
+  if(!k) return '';
+  try{ return localStorage.getItem(k)||''; }catch(e){ return ''; }
+}
+function clearDraftNotes(){
+  var k=_notesKey();
+  if(k) try{ localStorage.removeItem(k); }catch(e){}
+}
+
+function _isDemoActive(){
+  // Demo patients have string literal IDs, not UUIDs — detect by checking for known sentinel IDs
+  return patients.some(function(p){ return p.id === 'demo_child' || p.id === 'demo_adult'; });
+}
+function save(){
+  // Never persist demo data — demo mode runs in-memory only
+  if(_isDemoActive()) return;
+  // Only sessions are written here — patients are managed by aquatrack-pro
+  localStorage.setItem('aq_sessions',JSON.stringify(sessions));
+}
+
+// ── SESSION SYNC ─────────────────────────────────────────────────────────────
+// Two-layer design:
+//  _syncSessionDirect  — pure HTTP call, returns true/false, never queues
+//  syncSessionToSupabase — calls direct; queues to localStorage on any failure
+//
+// Offline queue key: 'aq_session_queue'  (max 100 entries, upsert by session.id)
+// Queue is drained on window 'online' event (see network monitor block below).
+
+var _APP_SESSION_Q_KEY = 'aq_session_queue';
+var _appDrainingQueue  = false;
+
+// Returns a valid, non-expired access token or '' if unavailable
+function _appGetToken() {
+  try {
+    const sess = JSON.parse(localStorage.getItem('supa_session') || '{}');
+    if (!sess.access_token) return '';
+    if (sess.expires_at && Date.now() / 1000 > sess.expires_at - 10) return '';
+    return sess.access_token;
+  } catch(e) { return ''; }
+}
+
+// Build the full Supabase REST payload for a session record
+function _buildSessionPayload(patientId, session) {
+  return {
+    id:                  session.id,
+    patient_id:          patientId,
+    session_date:        session.date,
+    notes:               session.notes               || '',
+    summary:             session.summary             || '',
+    progress:            typeof session.progress === 'number' ? session.progress : 50,
+    done_exercises:      Array.isArray(session.done)    ? session.done    : [],
+    partial_exercises:   Array.isArray(session.partial) ? session.partial : [],
+    failed_exercises:    Array.isArray(session.failed)  ? session.failed  : [],
+    soap_s:              (session.soap && session.soap.S) || '',
+    soap_o:              (session.soap && session.soap.O) || '',
+    soap_a:              (session.soap && session.soap.A) || '',
+    soap_p:              (session.soap && session.soap.P) || '',
+    recommendations:     session.recommendations || '',
+    created_at:          session.createdAt,
+  };
+}
+
+// Low-level HTTP send. Returns true on 2xx, false otherwise. Never queues.
+async function _syncSessionDirect(patientId, session) {
+  // BUG-042: if token is expired _appGetToken() returns '' without even attempting
+  // a 401 round-trip. Proactively refresh before sending so the sync succeeds
+  // rather than silently queuing to the offline queue during a token gap.
+  let token = _appGetToken();
+  if (!token) {
+    const refreshed = await tryRefreshToken();
+    if (!refreshed) return false;
+    token = _appGetToken();
+    if (!token) return false;
+  }
+
+  const doPost = async (tok) => fetch(SUPA_URL + '/rest/v1/sessions', {
+    method: 'POST',
+    headers: {
+      'apikey': SUPA_KEY,
+      'Authorization': 'Bearer ' + tok,
+      'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates,return=minimal',
+    },
+    body: JSON.stringify(_buildSessionPayload(patientId, session)),
+  });
+
+  try {
+    let res = await doPost(token);
+    // 401 retry — refresh and try once more
+    if (res.status === 401) {
+      const ok = await tryRefreshToken();
+      if (!ok) return false;
+      res = await doPost(_appGetToken());
+    }
+    if (!res.ok) console.warn('[AquaTrack] _syncSessionDirect failed:', res.status);
+    return res.ok;
+  } catch(e) {
+    console.warn('[AquaTrack] _syncSessionDirect network error:', e.message);
+    return false;
+  }
+}
+
+// Persist a session to the offline queue (upsert by session.id, max 100 entries)
+function _appQueueSession(patientId, session) {
+  try {
+    let q = JSON.parse(localStorage.getItem(_APP_SESSION_Q_KEY) || '[]');
+    const idx = q.findIndex(e => e.session && e.session.id === session.id);
+    const entry = { patientId, session, queuedAt: new Date().toISOString() };
+    if (idx >= 0) { q[idx] = entry; } else { q.push(entry); }
+    if (q.length > 100) q = q.slice(q.length - 100);
+    localStorage.setItem(_APP_SESSION_Q_KEY, JSON.stringify(q));
+    console.info('[AquaTrack] Session queued for offline sync:', session.id);
+  } catch(e) { console.warn('[AquaTrack] _appQueueSession error:', e.message); }
+}
+
+// Public entry point — syncs and queues on any failure
+async function syncSessionToSupabase(patientId, session) {
+  // Never sync demo data to the cloud — demo IDs are not valid UUIDs
+  if (patientId === 'demo_child' || patientId === 'demo_adult') return;
+  const ok = await _syncSessionDirect(patientId, session);
+  if (!ok && !_appDrainingQueue) {
+    _appQueueSession(patientId, session);
+    showToast('הטיפול נשמר מקומית — יסונכרן כשהחיבור יחזור', 'warning');
+  }
+}
+
+// Drain the offline session queue — called on network reconnect
+async function _drainAppSessionQueue() {
+  if (_appDrainingQueue || !navigator.onLine) return;
+  let q = [];
+  try { q = JSON.parse(localStorage.getItem(_APP_SESSION_Q_KEY) || '[]'); } catch(e) { return; }
+  if (!q.length) return;
+
+  _appDrainingQueue = true;
+  console.info('[AquaTrack] Draining session queue:', q.length, 'item(s)');
+
+  const remaining = [];
+  let synced = 0;
+
+  for (const entry of q) {
+    const ok = await _syncSessionDirect(entry.patientId, entry.session);
+    if (ok) { synced++; } else { remaining.push(entry); }
+  }
+
+  try { localStorage.setItem(_APP_SESSION_Q_KEY, JSON.stringify(remaining)); } catch(e) {}
+  _appDrainingQueue = false;
+
+  if (synced > 0) {
+    showToast('סונכרנו ' + synced + ' טיפולים שהמתינו ✓', 'success');
+    console.info('[AquaTrack] Session drain complete — synced:', synced, '| pending:', remaining.length);
+  }
+}
+
+function todayStr() {
+  // en-CA locale produces YYYY-MM-DD; Jerusalem timezone matches aquatrack-pro.html
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+}
+
+function getColor(id) {
+  const idx = patients.findIndex(p => p.id === id);
+  return COLORS[idx % COLORS.length];
+}
+
+function getAgeGroup(patient) {
+  const age = parseInt(patient.age);
+  if (!age || isNaN(age)) return 'child';
+  return age < 18 ? 'child' : 'adult';
+}
+
+function getCategories(patient) {
+  return getAgeGroup(patient) === 'adult' ? CATEGORIES_ADULTS : CATEGORIES_CHILDREN;
+}
+
+function groupLabel(patient) {
+  const g = getAgeGroup(patient);
+  if (g === 'child') return { text: 'ילד/ה', bg: '#fef3c7', color: '#92400e' };
+  return { text: 'מבוגר/ת', bg: '#dbeafe', color: '#1e40af' };
+}
+
+function initials(name) {
+  return name.trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+}
+
+// ── SIDEBAR ──
+function renderSidebar(filter=''){
+  const el=document.getElementById('patient-scroll');
+  // Owner sees all patients; therapist sees only theirs
+  let list=patients.filter(p=>{
+    const isOwner=!currentTherapist||currentTherapist.id==='__owner__';
+    const matchTherapist=isOwner||!p.therapistId||p.therapistId===currentTherapist.id;
+    const matchSearch=!filter||p.name.includes(filter)||(p.diagnosis||'').includes(filter);
+    return matchTherapist&&matchSearch;
+  });
+  if (!list.length) {
+    const isSearch = filter && filter.length > 0;
+    const isOwner = !currentTherapist || currentTherapist.id === '__owner__';
+    const msg = isSearch
+      ? `<div style="font-size:11px;color:var(--muted)">לא נמצאו תוצאות עבור "<strong>${esc(filter)}</strong>"</div>`
+      : isOwner
+        ? `<div style="font-size:12px;color:var(--muted);line-height:1.6">אין מטופלים במערכת.<br><span style="font-size:11px">לחץ + הוסף מטופל כדי להתחיל</span></div>`
+        : `<div style="font-size:12px;color:var(--muted);line-height:1.6">אין מטופלים משויכים אליך.<br><span style="font-size:11px">פנה למנהל הקליניקה<br>לשיוך מטופלים לחשבונך</span></div>`;
+    el.innerHTML = `<div style="padding:20px 16px;text-align:center">${msg}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => {
+    const ss = (sessions[p.id]||[]).length;
+    const total = p.totalSessions || 20;
+    const pct = Math.min(ss / total, 1);
+    const r = 14; const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - pct);
+    const ringColor = pct >= 1 ? '#10b981' : pct >= 0.6 ? '#0284c7' : pct >= 0.3 ? '#f59e0b' : '#cbd5e1';
+    const color = getColor(p.id);
+    const active = currentPatient?.id === p.id;
+    const gl = groupLabel(p);
+    return `<div class="patient-item${active?' active':''}" onclick="selectPatient('${p.id}')">
+      <div class="p-avatar" style="background:${color}20;color:${color}">${initials(p.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="p-name">${esc(p.name)}</div>
+        <div class="p-meta" style="display:flex;align-items:center;gap:5px;margin-top:2px">
+          <span style="background:${gl.bg};color:${gl.color};font-size:10px;font-weight:700;padding:1px 7px;border-radius:100px">${gl.text}</span>
+          ${p.age?'גיל '+esc(p.age):''}
+        </div>
+      </div>
+      <div class="p-ring" title="${ss} מתוך ${total} טיפולים">
+        <svg width="34" height="34" viewBox="0 0 34 34">
+          <circle class="p-ring-track" cx="17" cy="17" r="${r}"/>
+          <circle class="p-ring-fill" cx="17" cy="17" r="${r}"
+            stroke="${ringColor}"
+            stroke-dasharray="${circ.toFixed(1)}"
+            stroke-dashoffset="${offset.toFixed(1)}"/>
+        </svg>
+        <div class="p-ring-label">${ss}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterPatients(v) { renderSidebar(v); }
+
+// ── PATIENT SELECT ──
+function selectPatient(id) {
+  currentPatient = patients.find(p => p.id === id);
+  currentTab = 'session';
+  exerciseState = {};
+  sessionNotes = '';
+  sessionDate = todayStr();
+  renderMain();
+  renderSidebar();
+}
+
+// ── MAIN RENDER ──
+function renderMain() {
+  if (!currentPatient) return;
+  const p = currentPatient;
+  const color = getColor(p.id);
+  const ss = sessions[p.id] || [];
+
+  document.getElementById('main').innerHTML = `
+    <div class="topbar">
+      <div>
+        <div class="topbar-patient" style="display:flex;align-items:center;gap:10px">
+          <div class="p-avatar" style="width:32px;height:32px;font-size:12px;background:${color}20;color:${color}">${initials(p.name)}</div>
+          ${esc(p.name)}
+        </div>
+        <div class="topbar-meta" style="display:flex;align-items:center;gap:8px;margin-top:3px">
+          <span style="background:${groupLabel(p).bg};color:${groupLabel(p).color};font-size:11px;font-weight:700;padding:2px 10px;border-radius:100px">${groupLabel(p).text}</span>
+          ${p.age?'גיל '+esc(p.age)+' · ':''}${esc(p.diagnosis)||''}${p.goal?' · '+esc(p.goal):''}
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="mobile-patient-btn" onclick="openPatientSheet()" title="החלף מטופל">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          החלף מטופל
+        </button>
+        <button class="btn-sm" onclick="exportReport()">ייצא דוח</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab${currentTab==='session'?' active':''}" onclick="switchTab('session')">טיפול חדש</div>
+      <div class="tab${currentTab==='history'?' active':''}" onclick="switchTab('history')">היסטוריה (${ss.length})</div>
+      <div class="tab${currentTab==='progress'?' active':''}" onclick="switchTab('progress')">התקדמות</div>
+    </div>
+
+    <div class="content" id="content"></div>
+
+    <div class="summary-bar" id="summary-bar">
+      <div class="summary-counts" id="summary-counts">
+        <div class="count-item">
+          <div class="count-dot" style="background:var(--green)"></div>
+          <span id="cnt-done">0</span> הושגו
+        </div>
+        <div class="count-item">
+          <div class="count-dot" style="background:var(--yellow)"></div>
+          <span id="cnt-partial">0</span> חלקי
+        </div>
+        <div class="count-item">
+          <div class="count-dot" style="background:var(--red)"></div>
+          <span id="cnt-failed">0</span> לא הצלחנו
+        </div>
+      </div>
+      <button class="save-btn" id="save-btn" onclick="saveSession()">
+        שמור טיפול + סיכום AquaTrack
+      </button>
+    </div>`;
+
+  renderTab();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  renderMain();
+}
+
+function renderTab() {
+  const el = document.getElementById('content');
+  const bar = document.getElementById('summary-bar');
+  if (!el) return;
+
+  if (currentTab === 'session') {
+    bar.style.display = 'flex';
+    renderSessionTab(el);
+  } else if (currentTab === 'history') {
+    bar.style.display = 'none';
+    renderHistoryTab(el);
+  } else {
+    bar.style.display = 'none';
+    renderProgressTab(el);
+  }
+}
+
+// ── SESSION TAB ──
+function renderSessionTab(el) {
+  const ss = sessions[currentPatient.id] || [];
+  const nextNum = ss.length + 1;
+  // Load draft notes from localStorage if sessionNotes is empty
+  if(!sessionNotes) sessionNotes = loadDraftNotes();
+
+  let html = `
+    <div class="session-header">
+      <div class="session-date-row">
+        <span style="font-size:13px;color:var(--muted)">תאריך:</span>
+        <input type="date" class="date-input" id="sess-date" value="${sessionDate}" onchange="sessionDate=this.value;clearDraftNotes();sessionNotes='';document.getElementById('sess-notes').value='';loadDraftNotes&&(document.getElementById('sess-notes').value=loadDraftNotes())">
+        <div class="session-num-badge">טיפול מספר ${nextNum}</div>
+      </div>
+    </div>
+    <div class="notes-row" style="position:relative">
+      <textarea class="notes-input" id="sess-notes" placeholder="הערות חופשיות לטיפול זה (אופציונלי)..." maxlength="2000" oninput="autosaveNotes(this.value)">${esc(sessionNotes)}</textarea>
+      <span id="notes-saved-ind" style="position:absolute;bottom:10px;left:12px;font-size:11px;font-weight:700;color:var(--green);opacity:0;transition:opacity .3s;pointer-events:none">✓ נשמר</span>
+    </div>`;
+
+  const activeCats = getCategories(currentPatient);
+  activeCats.forEach(cat => {
+    const doneCount = cat.exercises.filter(e => exerciseState[e] === 'done').length;
+    const totalCount = cat.exercises.length;
+    const allDone = doneCount === totalCount;
+    html += `
+      <div class="category" id="cat-${cat.id}">
+        <div class="category-header" onclick="toggleCat('${cat.id}')">
+          <div class="cat-title">
+            <span class="cat-icon">${cat.icon}</span>
+            <span style="font-weight:700">${cat.name}</span>
+            ${doneCount > 0 ? `<span class="cat-count">${doneCount}/${totalCount} הושגו</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()">
+            <button class="bulk-btn bulk-all${allDone?' bulk-active':''}" onclick="bulkCat('${cat.id}','done')" title="סמן הכל כהושג">✓ הכל</button>
+            ${doneCount>0?`<button class="bulk-btn bulk-clear" onclick="bulkCat('${cat.id}','clear')" title="נקה בחירות קטגוריה">✕</button>`:''}
+            <span class="cat-chevron">▾</span>
+          </div>
+        </div>
+        <div class="exercise-grid">
+          ${cat.exercises.map(ex => {
+            const state = exerciseState[ex] || '';
+            return `<div class="exercise-item">
+              <div class="ex-name">${ex}</div>
+              <div class="ex-buttons">
+                <button class="ex-btn${state==='done'?' done':''}" onclick="setEx('${ex}','done')" title="הושג">✓</button>
+                <button class="ex-btn${state==='partial'?' partial':''}" onclick="setEx('${ex}','partial')" title="חלקי">~</button>
+                <button class="ex-btn${state==='failed'?' failed':''}" onclick="setEx('${ex}','failed')" title="לא הצלחנו">✗</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  el.innerHTML = html;
+  updateCounts();
+}
+
+function toggleCat(id) {
+  document.getElementById('cat-' + id)?.classList.toggle('collapsed');
+}
+
+function bulkCat(catId, action) {
+  const cat = getCategories(currentPatient).find(c => String(c.id) === String(catId));
+  if (!cat) return;
+  const notesEl = document.getElementById('sess-notes');
+  if (notesEl) sessionNotes = notesEl.value;
+  if (action === 'done') {
+    const allDone = cat.exercises.every(e => exerciseState[e] === 'done');
+    if (allDone) {
+      // toggle off if all already done
+      cat.exercises.forEach(e => { delete exerciseState[e]; });
+    } else {
+      cat.exercises.forEach(e => { exerciseState[e] = 'done'; });
+    }
+  } else if (action === 'clear') {
+    cat.exercises.forEach(e => { delete exerciseState[e]; });
+  }
+  renderSessionTab(document.getElementById('content'));
+}
+
+function setEx(name, state) {
+  // toggle off if same
+  if (exerciseState[name] === state) {
+    delete exerciseState[name];
+  } else {
+    exerciseState[name] = state;
+  }
+  // save notes before re-render
+  const notesEl = document.getElementById('sess-notes');
+  if (notesEl) sessionNotes = notesEl.value;
+  renderSessionTab(document.getElementById('content'));
+}
+
+function updateCounts() {
+  const vals = Object.values(exerciseState);
+  const done = vals.filter(v=>v==='done').length;
+  const partial = vals.filter(v=>v==='partial').length;
+  const failed = vals.filter(v=>v==='failed').length;
+  const d = document.getElementById('cnt-done');
+  const p = document.getElementById('cnt-partial');
+  const f = document.getElementById('cnt-failed');
+  if (d) d.textContent = done;
+  if (p) p.textContent = partial;
+  if (f) f.textContent = failed;
+}
+
+// ── SAVE SESSION ──
+async function saveSession() {
+  const notesEl = document.getElementById('sess-notes');
+  if (notesEl) sessionNotes = notesEl.value;
+  const dateEl = document.getElementById('sess-date');
+  if (dateEl) sessionDate = dateEl.value;
+
+  const done    = Object.entries(exerciseState).filter(([,v])=>v==='done').map(([k])=>k);
+  const partial = Object.entries(exerciseState).filter(([,v])=>v==='partial').map(([k])=>k);
+  const failed  = Object.entries(exerciseState).filter(([,v])=>v==='failed').map(([k])=>k);
+  const total   = done.length + partial.length + failed.length;
+
+  if (total === 0) { showToast('יש לסמן לפחות תרגיל אחד', 'error'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="loading-dots"><span class="ld"></span><span class="ld"></span><span class="ld"></span></span> מסכם טיפול... (5-15 שניות)`;
+  // Tick the seconds counter while waiting
+  let _elapsed = 0;
+  const _ticker = setInterval(() => {
+    _elapsed++;
+    if (!btn.disabled) { clearInterval(_ticker); return; }
+    const remaining = Math.max(5, 15 - _elapsed);
+    btn.innerHTML = `<span class="loading-dots"><span class="ld"></span><span class="ld"></span><span class="ld"></span></span> מסכם טיפול... (~${remaining} שנ')`;
+  }, 1000);
+
+  const p = currentPatient;
+  const ss = sessions[p.id] || [];
+
+  const ageGroup = getAgeGroup(p);
+  const groupText = ageGroup === 'child' ? 'ילד/ה' : 'מבוגר/ת';
+
+  const prevSessions = (ss || []).slice(-3).map((s, i) => {
+    const d = new Date(s.date).toLocaleDateString('he-IL');
+    return `טיפול קודם ${i+1} (${d}): ${s.summary || ''} | ביצוע: ${(s.done||[]).join(',') || 'אין'} | לא הושג: ${(s.failed||[]).join(',') || 'אין'}`;
+  }).join('\n');
+
+  const systemPrompt = `אתה מומחה הידרותרפיה. כתוב סיכום קליני מובנה בעברית בפורמט SOAP עבור ${groupText}.
+החזר JSON בלבד בפורמט הזה:
+{
+  "summary": "סיכום קליני כולל של 2-3 משפטים",
+  "progress": מספר_0_עד_100,
+  "soap": {
+    "S": "Subjective — מה דיווח המטפל/ת: שיתוף פעולה, מצב, הערות סובייקטיביות",
+    "O": "Objective — נתוני ביצוע אובייקטיביים: תרגילים שהושגו, חלקיים, כישלונות",
+    "A": "Assessment — הערכה קלינית: התקדמות לעומת מטרה, שינוי מהטיפולים הקודמים",
+    "P": "Plan — תכנית לטיפול הבא: מה לחזור, מה להעלות, התאמות מומלצות"
+  },
+  "recommendations": "המלצה קצרה ומעשית לטיפול הבא"
+}`;
+
+  const userMsg = `מטופל: ${p.name}, גיל ${p.age||'לא ידוע'}, אבחנה: ${p.diagnosis||'לא צוין'}
+מטרה טיפולית: ${p.goal||'לא צוינה'}
+טיפול מספר: ${ss.length + 1} מתוך ${p.totalSessions||'?'}
+
+— טיפול נוכחי —
+תרגילים שהושגו (${done.length}): ${done.join(', ') || 'אין'}
+תרגילים חלקיים (${partial.length}): ${partial.join(', ') || 'אין'}
+לא הושג (${failed.length}): ${failed.join(', ') || 'אין'}
+הערות המטפל/ת: ${sessionNotes || 'אין'}
+${prevSessions ? '\n— טיפולים קודמים לשם השוואה —\n' + prevSessions : ''}`;
+
+  // ── per-patient AI rate limit ────────────────────────────────────────────
+  if (!canCallAI(p.id)) {
+    const secs = aiCooldownRemaining(p.id);
+    clearInterval(_ticker);
+    btn.disabled = false;
+    btn.innerHTML = 'שמור טיפול + סיכום AquaTrack';
+    showToast(`יש להמתין עוד ${secs} שניות לפני קריאה נוספת ל-AI עבור מטופל זה`, 'warning');
+    return;
+  }
+
+  // ── STEP 1: Save locally FIRST — before any network call ─────────────────
+  const sessionId = crypto.randomUUID();
+  const session = {
+    id: sessionId,
+    date: sessionDate,
+    done, partial, failed,
+    notes: sessionNotes,
+    summary: '',
+    progress: Math.round((done.length / Math.max(done.length + partial.length + failed.length, 1)) * 100),
+    soap: null,
+    recommendations: '',
+    createdAt: new Date().toISOString()
+  };
+  if (!sessions[p.id]) sessions[p.id] = [];
+  sessions[p.id].push(session);
+  save();
+
+  // Clear form state — data is safe in localStorage
+  exerciseState = {};
+  clearDraftNotes();
+  sessionNotes = '';
+  sessionDate = todayStr();
+  renderSidebar();
+  updateCounts();
+
+  // ── STEP 2: Attempt AI enrichment ────────────────────────────────────────
+  try {
+    const supaSession = JSON.parse(localStorage.getItem('supa_session') || '{}');
+    const token = supaSession.access_token || '';
+    const res = await fetch(SUPA_URL + '/functions/v1/openai-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPA_KEY },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        max_tokens: 1000,
+        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userMsg }]
+      })
+    });
+
+    // ── HTTP-level error ──────────────────────────────────────────────────
+    if (!res.ok) {
+      const status = res.status;
+      throw new Error(status === 401 ? 'AUTH_ERROR' : status === 429 ? 'RATE_LIMIT' : 'HTTP_' + status);
+    }
+
+    const data = await res.json();
+    if (data.error) throw new Error('AI_SERVICE_ERROR');
+
+    // ── Parse + validate AI response ─────────────────────────────────────
+    const raw = data.choices?.[0]?.message?.content;
+    if (typeof raw !== 'string') throw new Error('AI_EMPTY_RESPONSE');
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw.replace(/```json\s*|```\s*/g, '').trim());
+    } catch (_) {
+      throw new Error('AI_PARSE_ERROR');
+    }
+
+    const validated = validateAIResponse(parsed);
+
+    // ── Enrich the already-saved session with AI summary ─────────────────
+    const savedSession = sessions[p.id].find(s => s.id === sessionId);
+    if (savedSession) {
+      savedSession.summary         = validated.summary;
+      savedSession.progress        = validated.progress !== null ? validated.progress : savedSession.progress;
+      savedSession.soap            = validated.soap;
+      savedSession.recommendations = validated.recommendations;
+      save();
+    }
+    setTimeout(() => syncSessionToSupabase(p.id, savedSession || session), 0);
+
+    clearInterval(_ticker);
+    btn.innerHTML = '✓ נשמר עם סיכום AI!';
+    btn.style.background = 'var(--green)';
+    setTimeout(() => {
+      btn.innerHTML = 'שמור טיפול + סיכום AquaTrack';
+      btn.style.background = '';
+      btn.disabled = false;
+    }, 2000);
+
+    // switch to history to show result
+    setTimeout(() => switchTab('history'), 1800);
+
+  } catch(e) {
+    // ── AI failed — session is already saved locally, just sync without summary
+    clearInterval(_ticker);
+    delete _aiRateLimit[p.id];
+
+    btn.disabled = false;
+    btn.innerHTML = 'שמור טיפול + סיכום AquaTrack';
+
+    const justSaved = sessions[p.id] && sessions[p.id].find(s => s.id === sessionId);
+    if (justSaved) {
+      setTimeout(() => syncSessionToSupabase(p.id, justSaved), 0);
+    }
+
+    // Map internal error codes → user-friendly Hebrew messages
+    const errorMessages = {
+      'AUTH_ERROR':          'שגיאת הרשאה — נסה להתחבר מחדש',
+      'RATE_LIMIT':          'הגעת למגבלת הבקשות — נסה שוב עוד מעט',
+      'HTTP_500':            'שגיאת שרת — נסה שוב עוד מעט',
+      'AI_SERVICE_ERROR':    'שירות ה-AI לא זמין כעת',
+      'AI_EMPTY_RESPONSE':   'לא התקבלה תגובה מה-AI',
+      'AI_PARSE_ERROR':      'לא ניתן לפענח את תגובת ה-AI',
+      'AI_INVALID_RESPONSE': 'תגובת ה-AI אינה תקינה',
+    };
+    const aiMsg = errorMessages[e.message] || 'הסיכום האוטומטי לא הצליח';
+    showToast('הטיפול נשמר ✓ — ' + aiMsg, 'warning');
+    setTimeout(() => switchTab('history'), 800);
+  }
+}
+
+// ── HISTORY TAB ──
+function renderHistoryTab(el) {
+  const ss = (sessions[currentPatient.id] || []).slice().reverse();
+  if (!ss.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-title">אין טיפולים עדיין</div><div style="font-size:13px;color:var(--muted)">עבור לטיפול חדש כדי להתחיל</div></div>`;
+    return;
+  }
+  const total = (sessions[currentPatient.id]||[]).length;
+  el.innerHTML = `<div class="history-list">${ss.map((s, i) => {
+    const num = total - i;
+    const d = new Date(s.date).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+    const hasAI = !!(s.summary || s.soap);
+    const progressPill = typeof s.progress === 'number'
+      ? `<div class="stat-pill" style="background:#eff6ff;color:#1e40af;font-weight:700">📊 ${s.progress}%</div>` : '';
+
+    // Summary block: show AI summary if exists, else show manual-edit placeholder
+    const summaryBlock = s.summary
+      ? `<div class="history-summary">${esc(s.summary)}</div>`
+      : `<div class="history-edit-row">
+           <span style="font-size:12px;color:var(--muted);font-style:italic">אין סיכום AI —</span>
+           <button class="history-edit-btn" onclick="openManualSummary('${s.id}')">✏️ הוסף סיכום ידני</button>
+         </div>`;
+
+    // Manual-edit textarea (hidden by default, shown via openManualSummary)
+    const manualEditor = `<div id="editor-${s.id}" style="display:none">
+      <textarea class="manual-summary-area" id="ta-${s.id}" placeholder="הזן סיכום ידני של הטיפול...">${esc(s.summary||'')}</textarea>
+      <div style="display:flex;gap:8px">
+        <button class="history-save-btn" onclick="saveManualSummary('${s.id}')">שמור</button>
+        <button class="history-edit-btn" onclick="closeManualSummary('${s.id}')">ביטול</button>
+      </div>
+    </div>`;
+
+    return `<div class="history-card" id="hc-${s.id}">
+      <div class="history-top" onclick="toggleHistory('${s.id}')">
+        <div>
+          <div class="history-date">טיפול ${num} — ${d}</div>
+          <div class="history-meta">${s.done.length+s.partial.length+s.failed.length} תרגילים${hasAI ? ' · סיכום AI ✓' : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="history-stats">
+            ${s.done.length?`<div class="stat-pill pill-green">✓ ${s.done.length}</div>`:''}
+            ${s.partial.length?`<div class="stat-pill pill-yellow">~ ${s.partial.length}</div>`:''}
+            ${s.failed.length?`<div class="stat-pill pill-red">✗ ${s.failed.length}</div>`:''}
+            ${progressPill}
+          </div>
+          <span class="history-chevron">▼</span>
+        </div>
+      </div>
+      <div class="history-body">
+        ${summaryBlock}
+        ${manualEditor}
+        ${s.soap?`<div class="soap-grid">
+          <div class="soap-cell"><div class="soap-lbl">S — סובייקטיבי</div><div class="soap-val">${esc(s.soap.S)}</div></div>
+          <div class="soap-cell"><div class="soap-lbl">O — אובייקטיבי</div><div class="soap-val">${esc(s.soap.O)}</div></div>
+          <div class="soap-cell"><div class="soap-lbl">A — הערכה</div><div class="soap-val">${esc(s.soap.A)}</div></div>
+          <div class="soap-cell soap-plan"><div class="soap-lbl">P — תכנית</div><div class="soap-val">${esc(s.soap.P)}</div></div>
+        </div>`:''}
+        ${s.recommendations?`<div style="font-size:12px;color:var(--blue);margin-bottom:10px;font-weight:700;background:var(--blue-light);padding:7px 10px;border-radius:6px;border-right:3px solid var(--blue)">▶ המלצה לטיפול הבא: ${esc(s.recommendations)}</div>`:''}
+        ${s.notes?`<div style="font-size:12px;color:var(--muted);margin-bottom:10px;padding:7px 10px;background:#f8fafc;border-radius:6px;border-right:3px solid var(--border)">📝 הערות: ${esc(s.notes)}</div>`:''}
+        <div class="history-exercises">
+          ${s.done.map(e=>`<span class="ex-tag done">${esc(e)}</span>`).join('')}
+          ${s.partial.map(e=>`<span class="ex-tag partial">${esc(e)}</span>`).join('')}
+          ${s.failed.map(e=>`<span class="ex-tag failed">${esc(e)}</span>`).join('')}
+        </div>
+        ${s.summary?`<div style="margin-top:10px;text-align:left"><button class="history-edit-btn" onclick="openManualSummary('${s.id}')">✏️ ערוך סיכום</button></div>`:''}
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function toggleHistory(id) {
+  document.getElementById('hc-' + id)?.classList.toggle('open');
+}
+
+// ── MANUAL SUMMARY EDIT ──
+function openManualSummary(sessionId) {
+  const editor = document.getElementById('editor-' + sessionId);
+  const ta = document.getElementById('ta-' + sessionId);
+  if (!editor || !ta) return;
+  // Hide the "add/edit" trigger button row above
+  const card = document.getElementById('hc-' + sessionId);
+  if (card) {
+    const editRow = card.querySelector('.history-edit-row');
+    if (editRow) editRow.style.display = 'none';
+    const summaryDiv = card.querySelector('.history-summary');
+    if (summaryDiv) summaryDiv.style.display = 'none';
+    const editSummaryFooter = card.querySelector('[onclick*="openManualSummary"]');
+    if (editSummaryFooter) editSummaryFooter.closest('div').style.display = 'none';
+  }
+  editor.style.display = 'block';
+  ta.focus();
+}
+
+function closeManualSummary(sessionId) {
+  const editor = document.getElementById('editor-' + sessionId);
+  if (editor) editor.style.display = 'none';
+  // Re-render history to restore state
+  const el = document.getElementById('content');
+  if (el) renderHistoryTab(el);
+}
+
+function saveManualSummary(sessionId) {
+  const ta = document.getElementById('ta-' + sessionId);
+  if (!ta) return;
+  const text = ta.value.trim();
+  const p = currentPatient;
+  if (!sessions[p.id]) return;
+  const s = sessions[p.id].find(x => x.id === sessionId);
+  if (!s) return;
+  s.summary = text;
+  save();
+  showToast('הסיכום נשמר ✓', 'success');
+  const el = document.getElementById('content');
+  if (el) renderHistoryTab(el);
+  // Re-open the card
+  setTimeout(() => {
+    const card = document.getElementById('hc-' + sessionId);
+    if (card && !card.classList.contains('open')) card.classList.add('open');
+  }, 50);
+}
+
+// ── PROGRESS TAB ──
+function renderProgressTab(el) {
+  const ss = sessions[currentPatient.id] || [];
+  if (!ss.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📈</div><div class="empty-title">אין נתוני התקדמות עדיין</div><div style="font-size:13px;color:var(--muted)">לאחר הטיפול הראשון יוצגו כאן נתוני ביצוע</div></div>`;
+    return;
+  }
+
+  // With a single session show a first-session summary card instead of empty state
+  if (ss.length === 1) {
+    const s = ss[0];
+    const total = s.done.length + s.partial.length + s.failed.length;
+    const dPct  = total ? Math.round(s.done.length / total * 100) : 0;
+    const pPct  = total ? Math.round(s.partial.length / total * 100) : 0;
+    const fPct  = total ? Math.round(s.failed.length / total * 100) : 0;
+    const d = new Date(s.date).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+    el.innerHTML = `<div class="progress-grid">
+      <div class="progress-card" style="grid-column:span 2">
+        <div class="progress-title">📊 סיכום טיפול ראשון — ${d}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+          <div style="text-align:center"><div style="font-weight:700;font-size:32px;color:var(--green)">${s.done.length}</div><div style="font-size:12px;color:var(--muted)">הושגו ✓</div></div>
+          <div style="text-align:center"><div style="font-weight:700;font-size:32px;color:var(--yellow)">${s.partial.length}</div><div style="font-size:12px;color:var(--muted)">חלקי ~</div></div>
+          <div style="text-align:center"><div style="font-weight:700;font-size:32px;color:var(--red)">${s.failed.length}</div><div style="font-size:12px;color:var(--muted)">לא הצלחנו ✗</div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>הושגו</span><span class="progress-val">${dPct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${dPct}%;background:var(--green)"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>חלקי</span><span class="progress-val">${pPct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pPct}%;background:var(--yellow)"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>לא הצלחנו</span><span class="progress-val">${fPct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${fPct}%;background:var(--red)"></div></div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:var(--muted);text-align:center">לאחר 2 טיפולים יוצגו גרפי התקדמות מלאים</div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  // compute top exercises
+  const exCount = {};
+  ss.forEach(s => {
+    s.done.forEach(e => { exCount[e] = (exCount[e]||0) + 2; });
+    s.partial.forEach(e => { exCount[e] = (exCount[e]||0) + 1; });
+  });
+  const top = Object.entries(exCount).sort((a,b)=>b[1]-a[1]).slice(0, 6);
+  // maxVal = highest score among top exercises (not ss.length*2) so bars
+  // are relative to the best exercise and can never exceed 100% (BUG-040).
+  const maxVal = top.length ? top[0][1] : 1;
+
+  el.innerHTML = `
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">התקדמות כללית לאורך זמן</div>
+        ${ss.slice(-6).map((s,i)=>{
+          const d = new Date(s.date).toLocaleDateString('he-IL',{day:'numeric',month:'short'});
+          return `<div class="progress-item">
+            <div class="progress-label"><span>טיפול ${ss.length-ss.slice(-6).length+i+1} (${d})</span><span class="progress-val">${s.progress}%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${s.progress}%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">תרגילים מובילים</div>
+        ${top.map(([ex, val])=>`
+          <div class="progress-item">
+            <div class="progress-label"><span>${ex}</span><span class="progress-val">${Math.round(val/maxVal*100)}%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(val/maxVal*100)}%;background:var(--green)"></div></div>
+          </div>`).join('')}
+      </div>
+      <div class="progress-card" style="grid-column:span 2">
+        <div class="progress-title">סטטיסטיקה כללית</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:4px">
+          <div style="text-align:center">
+            <div style="font-weight:700;font-size:32px;color:var(--blue)">${ss.length}</div>
+            <div style="font-size:12px;color:var(--muted)">סה"כ טיפולים</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-weight:700;font-size:32px;color:var(--green)">${ss[ss.length-1]?.progress||0}%</div>
+            <div style="font-size:12px;color:var(--muted)">התקדמות אחרונה</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-weight:700;font-size:32px;color:var(--blue)">${Math.round(ss.reduce((a,s)=>a+s.progress,0)/ss.length)}%</div>
+            <div style="font-size:12px;color:var(--muted)">ממוצע כללי</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── EXPORT (print-ready PDF via window.print) ──
+function exportReport() {
+  const p = currentPatient;
+  const ss = sessions[p.id] || [];
+  const today = new Date().toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+  const totalSess = p.totalSessions || '—';
+  const donePct = totalSess !== '—' && ss.length ? Math.round(ss.length / totalSess * 100) : null;
+  const avgProgress = ss.length ? Math.round(ss.reduce((a,s)=>a+(s.progress||0),0)/ss.length) : null;
+
+  function escHtml(s){ if(!s) return '—'; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function pill(text, color){ return `<span style="display:inline-block;padding:2px 9px;border-radius:100px;background:${color}22;color:${color};font-size:11px;font-weight:700;border:1px solid ${color}44">${text}</span>`; }
+
+  const sessionRows = ss.map((s,i) => {
+    const d = new Date(s.date).toLocaleDateString('he-IL',{day:'numeric',month:'short',year:'numeric'});
+    const total = (s.done||[]).length + (s.partial||[]).length + (s.failed||[]).length;
+    const soapSection = s.soap ? `
+      <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11px">
+        <tr>
+          <td style="padding:6px 8px;background:#f0f7ff;border:1px solid #dbeafe;border-radius:4px;width:50%;vertical-align:top"><strong style="color:#1e40af;font-size:9px;letter-spacing:.08em">S — SUBJECTIVE</strong><br>${escHtml(s.soap.S)}</td>
+          <td style="padding:6px 8px;background:#f0f7ff;border:1px solid #dbeafe;border-radius:4px;width:50%;vertical-align:top"><strong style="color:#1e40af;font-size:9px;letter-spacing:.08em">O — OBJECTIVE</strong><br>${escHtml(s.soap.O)}</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 8px;background:#f0f7ff;border:1px solid #dbeafe;border-radius:4px;vertical-align:top"><strong style="color:#1e40af;font-size:9px;letter-spacing:.08em">A — ASSESSMENT</strong><br>${escHtml(s.soap.A)}</td>
+          <td style="padding:6px 8px;background:#f0f7ff;border:1px solid #dbeafe;border-radius:4px;vertical-align:top"><strong style="color:#1e40af;font-size:9px;letter-spacing:.08em">P — PLAN</strong><br>${escHtml(s.soap.P)}</td>
+        </tr>
+      </table>` : '';
+    const doneTags  = (s.done||[]).map(e=>`<span style="display:inline-block;padding:2px 8px;border-radius:100px;background:#d1fae5;border:1px solid #6ee7b7;color:#065f46;font-size:10px;margin:2px">${escHtml(e)}</span>`).join('');
+    const partTags  = (s.partial||[]).map(e=>`<span style="display:inline-block;padding:2px 8px;border-radius:100px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:10px;margin:2px">${escHtml(e)}</span>`).join('');
+    const failTags  = (s.failed||[]).map(e=>`<span style="display:inline-block;padding:2px 8px;border-radius:100px;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;font-size:10px;margin:2px">${escHtml(e)}</span>`).join('');
+    return `<div style="page-break-inside:avoid;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <strong style="font-size:13px">טיפול ${i+1} — ${d}</strong>
+          <span style="font-size:11px;color:#64748b;margin-right:8px">${total} תרגילים</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${(s.done||[]).length ? `<span style="padding:2px 9px;border-radius:100px;background:#d1fae5;color:#065f46;font-size:11px;font-weight:700">✓ ${s.done.length}</span>` : ''}
+          ${(s.partial||[]).length ? `<span style="padding:2px 9px;border-radius:100px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700">~ ${s.partial.length}</span>` : ''}
+          ${(s.failed||[]).length ? `<span style="padding:2px 9px;border-radius:100px;background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700">✗ ${s.failed.length}</span>` : ''}
+          ${typeof s.progress==='number' ? `<span style="padding:2px 9px;border-radius:100px;background:#eff6ff;color:#1e40af;font-size:11px;font-weight:700">📊 ${s.progress}%</span>` : ''}
+        </div>
+      </div>
+      ${s.summary ? `<p style="font-size:12px;color:#334155;line-height:1.7;margin:0 0 8px">${escHtml(s.summary)}</p>` : ''}
+      ${soapSection}
+      ${s.recommendations ? `<div style="font-size:11px;background:#eff6ff;border-right:3px solid #0284c7;padding:6px 10px;border-radius:4px;margin-bottom:8px;color:#0369a1"><strong>▶ המלצה לטיפול הבא:</strong> ${escHtml(s.recommendations)}</div>` : ''}
+      ${s.notes ? `<div style="font-size:11px;color:#64748b;padding:5px 10px;background:#f8fafc;border-radius:4px;margin-bottom:8px"><strong>📝 הערות:</strong> ${escHtml(s.notes)}</div>` : ''}
+      <div style="margin-top:6px">${doneTags}${partTags}${failTags}</div>
+    </div>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>דוח טיפולים — ${escHtml(p.name)}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap');
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Heebo',sans-serif; color:#0f172a; background:#fff; padding:32px; font-size:13px; direction:rtl; }
+  @media print {
+    body { padding:16px; }
+    .no-print { display:none; }
+  }
+</style>
+</head>
+<body>
+  <!-- header -->
+  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:2px solid #0284c7;margin-bottom:20px">
+    <div>
+      <div style="font-size:22px;font-weight:700;color:#0284c7">AquaTrack</div>
+      <div style="font-size:11px;color:#64748b">מערכת ניהול הידרותרפיה | © 2026 Squad Studios</div>
+    </div>
+    <div style="text-align:left;font-size:11px;color:#64748b">
+      <div>תאריך הפקת הדוח: ${today}</div>
+    </div>
+  </div>
+  <!-- patient card -->
+  <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:16px;margin-bottom:20px">
+    <div style="font-size:17px;font-weight:700;margin-bottom:8px">👤 ${escHtml(p.name)}</div>
+    <div style="display:flex;gap:24px;font-size:12px;color:#334155;flex-wrap:wrap">
+      <div>גיל: <strong>${escHtml(String(p.age||'—'))}</strong></div>
+      <div>אבחנה: <strong>${escHtml(p.diagnosis||'—')}</strong></div>
+      <div>מטרה: <strong>${escHtml(p.goal||'—')}</strong></div>
+      <div>טיפולים שהושלמו: <strong>${ss.length} / ${totalSess}</strong></div>
+      ${donePct !== null ? `<div>השלמה: <strong>${donePct}%</strong></div>` : ''}
+      ${avgProgress !== null ? `<div>ממוצע ביצוע: <strong>${avgProgress}%</strong></div>` : ''}
+    </div>
+  </div>
+  <!-- sessions -->
+  <div style="font-size:15px;font-weight:700;margin-bottom:12px;color:#0f172a">תיעוד טיפולים (${ss.length})</div>
+  ${sessionRows || '<div style="color:#64748b;font-size:13px">אין טיפולים מתועדים עדיין.</div>'}
+  <!-- print button -->
+  <div class="no-print" style="margin-top:24px;text-align:center">
+    <button onclick="window.print()" style="padding:12px 32px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-size:14px;font-family:'Heebo',sans-serif;font-weight:700;cursor:pointer">🖨️ הדפס / שמור כ-PDF</button>
+    <p style="font-size:11px;color:#94a3b8;margin-top:8px">בחר "שמור כ-PDF" בתפריט ההדפסה לקבלת קובץ PDF</p>
+  </div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if (!w) { showToast('אפשר חלונות קופצים בדפדפן כדי לפתוח את הדוח', 'warning'); }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// ── MODAL ──
+// ── Modal focus trap ─────────────────────────────────────────────────────
+const _APP_FOCUSABLE = 'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
+let _appTrapHandler = null;
+let _appModalReturn = null;
+
+function _appTrapFocus(modalEl) {
+  if (_appTrapHandler) document.removeEventListener('keydown', _appTrapHandler);
+  _appTrapHandler = function(e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    const focusable = Array.from(modalEl.querySelectorAll(_APP_FOCUSABLE))
+      .filter(el => el.offsetParent !== null);
+    if (!focusable.length) { e.preventDefault(); return; }
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  };
+  document.addEventListener('keydown', _appTrapHandler);
+}
+
+function openModal() {
+  _appModalReturn = document.activeElement;
+  const overlay = document.getElementById('modal');
+  const modalEl = overlay && overlay.querySelector('.modal');
+  overlay.classList.add('open');
+  if (modalEl) {
+    // ARIA
+    if (!modalEl.getAttribute('role')) { modalEl.setAttribute('role', 'dialog'); modalEl.setAttribute('aria-modal', 'true'); }
+    const heading = modalEl.querySelector('h2,h3');
+    if (heading && !heading.id) { heading.id = 'modal-title'; modalEl.setAttribute('aria-labelledby', 'modal-title'); }
+    requestAnimationFrame(function() {
+      const first = modalEl.querySelector(_APP_FOCUSABLE);
+      if (first) first.focus();
+      _appTrapFocus(modalEl);
+    });
+  }
+}
+
+function closeModal() {
+  if (_appTrapHandler) { document.removeEventListener('keydown', _appTrapHandler); _appTrapHandler = null; }
+  document.getElementById('modal').classList.remove('open');
+  ['f-name','f-age','f-diag','f-goal'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  if (_appModalReturn && typeof _appModalReturn.focus === 'function') {
+    try { _appModalReturn.focus(); } catch(e) {}
+    _appModalReturn = null;
+  }
+}
+
+// Close on overlay backdrop click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+function addPatient() {
+  const name = document.getElementById('f-name').value.trim().slice(0, 100);
+  if (!name) { showToast('נא להזין שם', 'error'); return; }
+  const ageRaw = document.getElementById('f-age').value;
+  const ageNum = ageRaw !== '' ? parseInt(ageRaw, 10) : '';
+  if (ageRaw !== '' && (isNaN(ageNum) || ageNum < 0 || ageNum > 120)) {
+    showToast('גיל חייב להיות 0–120', 'error'); return;
+  }
+  const p = {
+    id: crypto.randomUUID(),   // UUID v4 — matches patients.id UUID column in Supabase
+    name,
+    age: ageNum,
+    diagnosis: document.getElementById('f-diag').value.trim().slice(0, 200),
+    goal: document.getElementById('f-goal').value.trim().slice(0, 300),
+    createdAt: new Date().toISOString()
+  };
+  patients.push(p);
+  // Mirror the new patient back to aqpro_patients so pro.html sees it and it
+  // survives a page reload. We do this BEFORE save() so aq_sessions stays consistent.
+  try {
+    var existingPro = JSON.parse(localStorage.getItem('aqpro_patients') || '[]');
+    if (!Array.isArray(existingPro)) existingPro = [];
+    existingPro.push(p);
+    localStorage.setItem('aqpro_patients', JSON.stringify(existingPro));
+  } catch(e) { console.warn('[AquaTrack] Could not persist patient to aqpro_patients:', e.message); }
+  save();
+  closeModal();
+  renderSidebar();
+  selectPatient(p.id);
+}
+
+// ── DEMO DATA ──
+function showLoginScreen(){
+  loadSharedData();
+  const screen=document.getElementById('login-screen');
+  if(!screen)return;
+  // Reset to role step
+  document.getElementById('step-role').style.display='block';
+  document.getElementById('step-therapist').style.display='none';
+  screen.style.display='flex';
+}
+
+function selectRole(role){
+  var nameInput = document.getElementById('user-fullname');
+  var userName = nameInput ? nameInput.value.trim() : '';
+  if(!userName){
+    if(nameInput){nameInput.style.borderColor='#ef4444';nameInput.focus();}
+    return;
+  }
+  window._userName = userName;
+  if(role==='owner'){
+    // Owner sees ALL patients
+    loginAsOwner();
+  } else {
+    // Therapist — show name picker
+    const stepRole=document.getElementById('step-role');
+    const stepTherapist=document.getElementById('step-therapist');
+    if(stepRole) stepRole.style.display='none';
+    if(stepTherapist) stepTherapist.style.display='block';
+    // Populate therapist list — if aqpro_staff isn't ready yet (pro.html still loading),
+    // poll every 800ms for up to 5 seconds before falling back to a placeholder (BUG-044).
+    const list=document.getElementById('login-list');
+    if(!list)return;
+    if(!staffList.length){
+      // Staff not yet available — try reloading shared data a few times
+      let _pollCount = 0;
+      const _pollId = setInterval(function(){
+        loadSharedData();
+        _pollCount++;
+        if(staffList.length || _pollCount >= 6){
+          clearInterval(_pollId);
+          // Re-render the therapist list with whatever we have now
+          const el=document.getElementById('login-list');
+          if(el && el.closest('#step-therapist') && window.getComputedStyle(el.closest('#step-therapist')).display!=='none'){
+            // Trigger a re-render by re-calling selectRole with current role
+            var _rebuildTherapists=staffList.length?staffList:[{id:'default',name:'מטפל',role:'הידרותרפיה'}];
+            el.innerHTML=_rebuildTherapists.map(function(s,i){
+              var color=COLORS[i%COLORS.length];
+              var inits=esc((s.name||'').trim().split(' ').map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase());
+              return '<button data-therapist-id="'+esc(s.id)+'" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1.5px solid #e3e8ef;background:#f7f9fc;cursor:pointer;text-align:right;font-family:\'Heebo\',sans-serif;width:100%">'
+                +'<div style="width:36px;height:36px;border-radius:50%;background:'+color+'20;color:'+color+';font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+inits+'</div>'
+                +'<div style="flex:1;text-align:right"><div style="font-weight:700;font-size:14px;color:#0c1420">'+esc(s.name)+'</div><div style="font-size:11px;color:#6b7d8f">'+esc(s.role||'')+'</div></div></button>';
+            }).join('');
+            el.querySelectorAll('[data-therapist-id]').forEach(function(btn){
+              btn.addEventListener('click',function(){ loginAsTherapist(btn.getAttribute('data-therapist-id')||''); });
+            });
+          }
+        }
+      }, 800);
+    }
+    const therapists=staffList.length?staffList:[{id:'default',name:'מטפל',role:'הידרותרפיה'}];
+    list.innerHTML=therapists.map((s,i)=>{
+      const color=COLORS[i%COLORS.length];
+      // Derive initials from the name — cap at 2 chars
+      const inits=esc((s.name||'').trim().split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
+      // Escape all values inserted into HTML attributes/text to prevent XSS.
+      // Use a data-id attribute instead of interpolating the id into onclick.
+      return `<button data-therapist-id="${esc(s.id)}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1.5px solid #e3e8ef;background:#f7f9fc;cursor:pointer;transition:all .15s;text-align:right;font-family:'Heebo',sans-serif;width:100%" onmouseover="this.style.borderColor='#0284c7';this.style.background='#e8f0fb'" onmouseout="this.style.borderColor='#e3e8ef';this.style.background='#f7f9fc'">
+        <div style="width:36px;height:36px;border-radius:50%;background:${color}20;color:${color};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${inits}</div>
+        <div style="flex:1;text-align:right">
+          <div style="font-weight:700;font-size:14px;color:#0c1420">${esc(s.name)}</div>
+          <div style="font-size:11px;color:#6b7d8f">${esc(s.role||'')}</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a8b5c2" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>`;
+    }).join('');
+    // Attach click handlers via event delegation (never interpolate IDs into onclick)
+    list.querySelectorAll('[data-therapist-id]').forEach(function(btn){
+      btn.addEventListener('click',function(){ loginAsTherapist(btn.getAttribute('data-therapist-id')||''); });
+    });
+  }
+}
+
+function backToRole(){
+  document.getElementById('step-role').style.display='block';
+  document.getElementById('step-therapist').style.display='none';
+}
+
+function loginAsOwner(){
+  loadSharedData();
+  currentTherapist={id:'__owner__',name:'בעלים',role:'מנהל'};
+  const screen=document.getElementById('login-screen');
+  if(screen)screen.style.display='none';
+  // Update logo
+  var existingTag=document.querySelector('.role-tag');
+  if(existingTag)existingTag.remove();
+  const logo=document.querySelector('.logo');
+  if(logo){
+    const tag=document.createElement('div');
+    tag.className='role-tag';
+    var uname=window._userName||'בעלים';
+    tag.innerHTML='<span class="role-name">'+esc(uname)+'</span>'
+      +'<span class="role-sub">בעלים · כל המטופלים</span>';
+    logo.insertAdjacentElement('afterend', tag);
+  }
+  renderSidebar();
+  if(patients.length)selectPatient(patients[0].id);
+}
+
+function loginAsTherapist(id){
+  loadSharedData();
+  currentTherapist=staffList.find(s=>s.id===id)||{id,name:'מטפל',role:''};
+  const screen=document.getElementById('login-screen');
+  if(screen)screen.style.display='none';
+  // Update logo
+  var existingTag=document.querySelector('.role-tag');
+  if(existingTag)existingTag.remove();
+  const logo=document.querySelector('.logo');
+  if(logo){
+    const tag=document.createElement('div');
+    tag.className='role-tag';
+    var uname=window._userName||currentTherapist.name;
+    var role=currentTherapist.role||'מטפל';
+    tag.innerHTML='<span class="role-name">'+esc(uname)+'</span>'
+      +'<span class="role-sub">'+esc(role)+'</span>';
+    logo.insertAdjacentElement('afterend', tag);
+  }
+  renderSidebar();
+  const first=patients.find(p=>!p.therapistId||p.therapistId===currentTherapist.id);
+  if(first)selectPatient(first.id);
+}
+
+function initDemo() {
+  if (patients.length) return;
+
+  // ילד
+  const childId = 'demo_child';
+  patients.push({
+    id: childId, name: 'עדינה כהן', age: 7,
+    diagnosis: 'סינדרום וויליאמס',
+    goal: 'שיפור שיווי משקל וטונוס שרירי',
+    createdAt: new Date().toISOString()
+  });
+  sessions[childId] = [
+    {
+      id:'sc1', date:'2025-01-10',
+      done:['שיווי משקל סטטי','כדור','מדרגות','הליכה בבריכה','מילוי הוראות פשוטות'],
+      partial:['שיווי משקל דינמי','ציפה עם תמיכה'],
+      failed:['קפיצה במקום','צלילה רדודה'],
+      notes:'',
+      summary:'עדינה הגיבה היטב לתרגילי שיווי משקל בסיסיים. הצליחה לשמור על יציבות עם תמיכה. קפיצות וצלילה עדיין מאתגרות.',
+      progress:40, recommendations:'להתמקד בתרגילי ציפה ולהגביר ביטחון במים',
+      createdAt: new Date().toISOString()
+    },
+    {
+      id:'sc2', date:'2025-01-17',
+      done:['שיווי משקל סטטי','שיווי משקל דינמי','כדור','ציפה עם תמיכה','הליכה בבריכה','מדרגות','מילוי הוראות פשוטות','קפיצה במקום'],
+      partial:['קפיצה ממדרגה נמוכה','ציפה עצמאית'],
+      failed:['צלילה רדודה'],
+      notes:'שיפור ניכר בביטחון',
+      summary:'שיפור משמעותי בשיווי המשקל. עדינה עמדה ללא תמיכה למשך 6 שניות. ניסיון ראשון מוצלח בקפיצה במקום.',
+      progress:60, recommendations:'להתחיל תרגול קפיצה ממדרגה נמוכה',
+      createdAt: new Date().toISOString()
+    }
+  ];
+
+  // מבוגר
+  const adultId = 'demo_adult';
+  patients.push({
+    id: adultId, name: 'יוסף לוי', age: 58,
+    diagnosis: 'לאחר ניתוח ברך',
+    goal: 'שיקום ושיפור טווח תנועה',
+    createdAt: new Date().toISOString()
+  });
+  sessions[adultId] = [
+    {
+      id:'sa1', date:'2025-01-12',
+      done:['מעברי ישיבה-עמידה','הליכה קדימה/אחורה','חיזוק שרירי ירך','הפחתת כאב ברך'],
+      partial:['טווח תנועה ברך','עמידה על רגל אחת'],
+      failed:['שחייה חופשית'],
+      notes:'',
+      summary:'יוסף התחיל שיקום לאחר ניתוח ברך. תנועה בסיסית מוגבלת אך שיתוף הפעולה מצוין. כאב בינוני בזמן עמידה.',
+      progress:35, recommendations:'להמשיך חיזוק ירך ולהוסיף תרגילי טווח תנועה',
+      createdAt: new Date().toISOString()
+    }
+  ];
+
+  save();
+}
+
+function showToast(msg, type) {
+  const colors={success:'#1a7a4a',warning:'#8a5d00',error:'#b91c1c',info:'#1e2d3d'};
+  const icons={success:'✓',warning:'⚠',error:'✕',info:'ℹ'};
+  let t = document.getElementById('aq-toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'aq-toast';
+    t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);color:#fff;font-family:Heebo,sans-serif;font-weight:700;font-size:13px;padding:12px 22px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.28);direction:rtl;z-index:9999;transition:transform .3s cubic-bezier(.34,1.3,.64,1),background .2s;display:flex;align-items:center;gap:8px;white-space:nowrap';
+    document.body.appendChild(t);
+  }
+  const icon = icons[type]||'';
+  t.style.background = colors[type]||colors.info;
+  t.innerHTML = (icon?`<span style="font-size:15px">${icon}</span>`:'')+'<span>'+esc(msg)+'</span>';
+  requestAnimationFrame(()=>{ t.style.transform='translateX(-50%) translateY(0)'; });
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.style.transform='translateX(-50%) translateY(100px)'; }, 3500);
+}
+
+async function tryRefreshToken() {
+  // Cross-window refresh lock: prevents simultaneous refresh_token consumption
+  // when both pro.html and app.html windows try to refresh at the same time.
+  const LOCK_KEY = '_aq_refresh_lock';
+  const lockTs = Number(localStorage.getItem(LOCK_KEY) || 0);
+  const now = Date.now();
+  if (lockTs && now - lockTs < 10_000) {
+    // Another window is already refreshing — wait 4 s and use its result
+    await new Promise(r => setTimeout(r, 4000));
+    const fresh = JSON.parse(localStorage.getItem('supa_session') || '{}');
+    return !!(fresh.access_token);
+  }
+  localStorage.setItem(LOCK_KEY, String(now));
+  try {
+    const sess = JSON.parse(localStorage.getItem('supa_session') || '{}');
+    if (!sess.refresh_token) { localStorage.removeItem(LOCK_KEY); return false; }
+    const r = await fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: sess.refresh_token })
+    });
+    const d = await r.json();
+    localStorage.removeItem(LOCK_KEY);
+    if (d.access_token) { localStorage.setItem('supa_session', JSON.stringify(d)); return true; }
+    localStorage.removeItem('supa_session');
+    return false;
+  } catch(e) { localStorage.removeItem(LOCK_KEY); return false; }
+}
+
+// Auto-refresh token every 25 minutes.
+// Store the timer ID so it can be cleared when the page unloads, preventing
+// a ghost interval from making network calls after the session is gone.
+const _appRefreshIntervalId = setInterval(tryRefreshToken, 25 * 60 * 1000);
+window.addEventListener('beforeunload', () => clearInterval(_appRefreshIntervalId));
+
+// ── GLOBAL ERROR HANDLER ───────────────────────────────────────────────────
+// Duplicate handler removed — errors are handled by the Global Error Boundary
+// block below (uses addEventListener, not assignment, to avoid clobbering other handlers).
+
+// ── SESSION TIMEOUT ────────────────────────────────────────────────────────
+(function(){
+  const WARN_MS = 25 * 60 * 1000;
+  const KILL_MS = 30 * 60 * 1000;
+  let _warnTimer, _killTimer, _warnEl;
+
+  function resetTimers(){
+    clearTimeout(_warnTimer); clearTimeout(_killTimer);
+    if(_warnEl){ _warnEl.remove(); _warnEl=null; }
+    _warnTimer = setTimeout(showIdleWarning, WARN_MS);
+    _killTimer = setTimeout(function(){
+      localStorage.removeItem('supa_session');
+      location.reload();
+    }, KILL_MS);
+  }
+
+  function showIdleWarning(){
+    if(_warnEl) return;
+    _warnEl = document.createElement('div');
+    _warnEl.setAttribute('role','alertdialog');
+    _warnEl.setAttribute('aria-modal','true');
+    _warnEl.innerHTML = `
+      <div style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center">
+        <div style="background:#1a2a3a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:32px 36px;max-width:360px;width:90%;text-align:center">
+          <div style="font-size:36px;margin-bottom:12px">⏱️</div>
+          <div style="font-weight:700;font-size:17px;color:#fff;margin-bottom:8px">עוד מעט תצא מהמערכת</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:20px">לא זוהתה פעילות.<br>תנותק בעוד <strong id="app-idle-cd" style="color:#fff">5:00</strong>.</div>
+          <button id="app-idle-btn" style="background:var(--blue);color:#fff;border:none;border-radius:9px;padding:11px 28px;font-family:Heebo,sans-serif;font-size:14px;font-weight:700;cursor:pointer;width:100%">אני כאן — המשך</button>
+        </div>
+      </div>`;
+    document.body.appendChild(_warnEl);
+    let secs = 5 * 60;
+    const cd = setInterval(function(){
+      secs--;
+      const el = document.getElementById('app-idle-cd');
+      if(el) el.textContent = Math.floor(secs/60)+':'+(secs%60<10?'0':'')+(secs%60);
+      if(secs<=0) clearInterval(cd);
+    }, 1000);
+    document.getElementById('app-idle-btn').addEventListener('click', function(){
+      clearInterval(cd); _warnEl.remove(); _warnEl=null; resetTimers();
+    });
+  }
+
+  ['mousemove','keydown','click','scroll','touchstart'].forEach(function(ev){
+    document.addEventListener(ev, function(){
+      if(localStorage.getItem('supa_session')) resetTimers();
+    }, { passive:true });
+  });
+
+  const _poll = setInterval(function(){
+    if(localStorage.getItem('supa_session')){ resetTimers(); clearInterval(_poll); }
+  }, 5000);
+})();
+
+function isLoggedIn() {
+  try {
+    const sess = JSON.parse(localStorage.getItem('supa_session') || '{}');
+    if (!sess.access_token || !sess.user) return false;
+    if (sess.expires_at && Date.now() / 1000 > sess.expires_at - 60) return false;
+    return true;
+  } catch(e) { return false; }
+}
+
+(async function(){
+  let loggedIn = isLoggedIn();
+  if (!loggedIn) {
+    // Try silent token refresh before giving up
+    const sess = JSON.parse(localStorage.getItem('supa_session') || '{}');
+    if (sess.refresh_token) loggedIn = await tryRefreshToken();
+  }
+  const screen = document.getElementById('login-screen');
+  if (!loggedIn) {
+    // Not authenticated — show demo data so the UI is not empty.
+    // Demo data is loaded into memory ONLY; it is never saved to localStorage
+    // and never synced to Supabase (demo IDs are not valid UUIDs).
+    initDemo();
+    if (screen) {
+      screen.style.display = 'flex';
+      // Show a notice above the role-picker without destroying the DOM elements
+      // (step-role / step-therapist must stay intact for when the user logs in via pro.html
+      // and returns here — showLoginScreen() will re-show them correctly).
+      let noticeEl = document.getElementById('_login-notice');
+      if (!noticeEl) {
+        noticeEl = document.createElement('div');
+        noticeEl.id = '_login-notice';
+        noticeEl.style.cssText = 'text-align:center;font-family:Heebo,sans-serif;font-size:14px;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:12px 20px;border-radius:12px;margin-bottom:16px;max-width:340px';
+        noticeEl.textContent = 'יש להיכנס תחילה דרך מערכת AquaTrack הראשית';
+        screen.insertBefore(noticeEl, screen.firstChild);
+      }
+    }
+  } else {
+    // Authenticated — load real data; do NOT call initDemo() so no fake patients appear
+    loadSharedData();
+    showLoginScreen();
+  }
+})();
+
+// ── GLOBAL ERROR BOUNDARY ──────────────────────────────────────────────────
+(function(){
+  const _errors = [];
+  function _logError(type, msg, source){
+    const entry = { type, msg: String(msg).slice(0,500), source: String(source||'').slice(0,200), ts: new Date().toISOString() };
+    _errors.push(entry);
+    if(_errors.length > 30) _errors.shift();
+    console.error('[AquaTrack-App]', type, entry.msg);
+
+    if(type === 'unhandledrejection' && entry.msg.includes('fetch')) return;
+    const existing = document.getElementById('_app-err-banner');
+    if(existing) return;
+    const el = document.createElement('div');
+    el.id = '_app-err-banner';
+    el.setAttribute('role','alert');
+    el.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#1a2a3a;color:#fff;font-family:Heebo,sans-serif;font-size:12px;padding:9px 16px;border-radius:9px;z-index:9998;max-width:380px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 20px rgba(0,0,0,.5);direction:rtl';
+    el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      + '<span style="flex:1">אירעה שגיאה. הטיפול לא נפגע.</span>'
+      + '<button onclick="this.parentElement.remove()" style="background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:16px;padding:0 2px" aria-label="סגור">×</button>';
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 5000);
+  }
+
+  window.addEventListener('error', function(e){ _logError('uncaught', e.message, (e.filename||'')+':'+(e.lineno||'')); });
+  window.addEventListener('unhandledrejection', function(e){
+    _logError('unhandledrejection', e.reason instanceof Error ? e.reason.message : String(e.reason), '');
+  });
+  window._aqGetErrors = function(){ return _errors.slice(); };
+})();
+
+// ── NETWORK STATUS MONITOR ────────────────────────────────────────────────
+(function(){
+  function showOfflineBanner(){
+    if(document.getElementById('_app-net-banner')) return;
+    var el = document.createElement('div');
+    el.id = '_app-net-banner';
+    el.setAttribute('role','status');
+    el.setAttribute('aria-live','polite');
+    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9000;background:#92400e;color:#fef3c7;font-family:Heebo,sans-serif;font-size:13px;font-weight:700;padding:7px 16px;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px;direction:rtl';
+    el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>'
+      + 'אין חיבור — הטיפול נשמר מקומית';
+    document.body.appendChild(el);
+  }
+
+  window.addEventListener('offline', showOfflineBanner);
+  window.addEventListener('online', function(){
+    var b = document.getElementById('_app-net-banner');
+    if(b) b.remove();
+    if(typeof showToast === 'function') showToast('החיבור חזר', 'success');
+    // Drain any sessions that were saved while offline
+    setTimeout(function(){ _drainAppSessionQueue(); }, 1500);
+  });
+
+  if(!navigator.onLine) showOfflineBanner();
+})();
+</script>
+<!-- ── COPYRIGHT BAR ── -->
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:50;height:20px;background:#f0f4f8;border-top:1px solid #dde5ef;display:flex;align-items:center;justify-content:center;">
+  <span style="font-family:'Heebo',sans-serif;font-size:10px;color:#a8b5c2;direction:rtl;user-select:none">© 2026 Squad Studios · AquaTrack · כל הזכויות שמורות</span>
+</div>
+
+<!-- ── MOBILE PATIENT BOTTOM SHEET ── -->
+<div class="mobile-sheet-overlay" id="patient-sheet-overlay" onclick="closePaientSheetOnBackdrop(event)">
+  <div class="mobile-sheet" role="dialog" aria-label="בחירת מטופל">
+    <div class="mobile-sheet-handle"></div>
+    <div class="mobile-sheet-header">
+      <span>בחר מטופל</span>
+      <button class="mobile-sheet-close" onclick="closePatientSheet()" aria-label="סגור">✕</button>
+    </div>
+    <div style="padding:8px 14px 6px">
+      <input type="search" id="mobile-search" placeholder="חיפוש מטופל..." oninput="filterMobileSheet(this.value)"
+        style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Heebo',sans-serif;font-size:15px;color:var(--text);background:var(--bg);outline:none;direction:rtl;box-sizing:border-box">
+    </div>
+    <div class="mobile-sheet-scroll" id="mobile-sheet-list"></div>
+  </div>
+</div>
+
+<script>
+// ── MOBILE PATIENT SHEET ──
+function openPatientSheet() {
+  const overlay = document.getElementById('patient-sheet-overlay');
+  if (!overlay) return;
+  overlay.classList.add('open');
+  renderMobileSheet('');
+  // Focus search after animation
+  setTimeout(() => {
+    const s = document.getElementById('mobile-search');
+    if (s) { s.value = ''; s.focus(); }
+  }, 250);
+  // Prevent body scroll
+  document.body.style.overflow = 'hidden';
+}
+
+function closePatientSheet() {
+  const overlay = document.getElementById('patient-sheet-overlay');
+  if (overlay) overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closePaientSheetOnBackdrop(e) {
+  if (e.target === e.currentTarget) closePatientSheet();
+}
+
+function filterMobileSheet(val) { renderMobileSheet(val); }
+
+function renderMobileSheet(filter) {
+  const el = document.getElementById('mobile-sheet-list');
+  if (!el) return;
+  const isOwner = !currentTherapist || currentTherapist.id === '__owner__';
+  let list = patients.filter(p => {
+    const matchT = isOwner || !p.therapistId || p.therapistId === currentTherapist.id;
+    const matchS = !filter || p.name.includes(filter) || (p.diagnosis||'').includes(filter);
+    return matchT && matchS;
+  });
+  if (!list.length) {
+    el.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">${filter ? 'לא נמצאו תוצאות' : 'אין מטופלים'}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => {
+    const color = getColor(p.id);
+    const ss = (sessions[p.id]||[]).length;
+    const total = p.totalSessions || 20;
+    const isActive = currentPatient && currentPatient.id === p.id;
+    const gl = groupLabel(p);
+    return `<div onclick="selectPatientMobile('${esc(p.id)}')" style="
+      display:flex;align-items:center;gap:12px;
+      padding:13px 14px;border-radius:12px;cursor:pointer;
+      background:${isActive ? 'var(--blue-light)' : 'transparent'};
+      border:${isActive ? '1.5px solid var(--blue)' : '1.5px solid transparent'};
+      margin-bottom:4px;transition:background .12s;
+      -webkit-tap-highlight-color:transparent;
+    ">
+      <div style="width:40px;height:40px;border-radius:50%;background:${color}20;color:${color};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(initials(p.name))}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:15px;color:var(--text)">${esc(p.name)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">
+          <span style="background:${gl.bg};color:${gl.color};padding:1px 7px;border-radius:100px;font-weight:700;font-size:10px">${gl.text}</span>
+          ${p.age ? ' גיל '+esc(String(p.age)) : ''}
+          ${p.diagnosis ? ' · '+esc(p.diagnosis) : ''}
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;flex-shrink:0">
+        <div style="font-weight:700;font-size:16px;color:${isActive?'var(--blue)':'var(--text)'}">${ss}</div>
+        <div>טיפולים</div>
+      </div>
+      ${isActive ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function selectPatientMobile(id) {
+  closePatientSheet();
+  selectPatient(id);
+}
+
+// ── SERVICE WORKER REGISTRATION ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
